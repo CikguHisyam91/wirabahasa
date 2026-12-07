@@ -1,51 +1,32 @@
 # Wira Bahasa: Misi Kontra
 
-Game web Bahasa Melayu untuk murid Tahun 1–6.
+Game web Bahasa Melayu gaya tembak-menembak untuk murid Tahun 1–6. Percuma, tanpa pelayan, berjalan terus dalam pelayar dan telefon.
 
-## Muat naik ke GitHub Pages
+## Fail yang perlu ada
 
-1. Pastikan nama fail ialah `index.html` (huruf kecil semua) dan berada di root repo. Padam `Index.html` yang lama.
-2. Muat naik `index.html`, `README.md`, `spritecook-assets.json` dan folder `assets/`.
-3. Pergi ke **Settings → Pages**, pilih **Deploy from a branch**, branch `main`, folder `/ (root)`, kemudian tekan **Save**.
-4. Selepas beberapa minit, buka `https://cikguhisyam91.github.io/wirabahasa/`.
-
-## Guna Git
-
-Git perlu dipasang dahulu.
-
-```bash
-git init
-git add .
-git commit -m "Naik taraf grafik Wira Bahasa"
-git branch -M main
-git remote add origin https://github.com/CikguHisyam91/wirabahasa.git
-git pull origin main --allow-unrelated-histories
-git push -u origin main
+```
+index.html        ← game (wajib, huruf kecil semua)
+soalan.js         ← bank soalan 100+ setiap Tahun
+assets/           ← gambar (latar, sprite, potret)
+  bg/  sprites/  ui/  potret/
+README.md
 ```
 
-## Aset yang dijana
+## Muat naik ke GitHub Pages (tanpa Git)
 
-Jika sesuatu fail tiada atau gagal dimuatkan, game menggunakan lukisan Canvas asal.
+1. Buka repo di GitHub → **Add file → Upload files**.
+2. Seret `index.html`, `soalan.js` dan **seluruh folder `assets`** ke kotak muat naik (folder akan kekal tersusun).
+3. Tekan **Commit changes**.
+4. Kali pertama sahaja: **Settings → Pages** → **Deploy from a branch** → branch `main`, folder `/ (root)` → **Save**.
+5. Tunggu 1–2 minit, buka `https://cikguhisyam91.github.io/wirabahasa/` dan tekan **Ctrl + Shift + R**.
 
-Model: GPT-Image-2 kualiti rendah, 2 kredit setiap gambar. **Jumlah: 20 gambar, 40 kredit SpriteCook.** Saiz semua aset di bawah 1 MB.
+## Tukar potret wira & Cikgu Bahasa
 
-| Fail | Isi | Gambar | Kredit |
-|---|---|---|---|
-| `assets/sprites/wira.png` | Diam/lari/tembak, lompat, tembak atas, tembak menyerong | 4 | 8 |
-| `assets/sprites/askar.png` | Askar | 1 | 2 |
-| `assets/sprites/dron.png` | Dron | 1 | 2 |
-| `assets/sprites/menara.png`, `menara_laras.png` | Tapak dan laras menara meriam | 2 | 4 |
-| `assets/sprites/bos1.png` hingga `bos5.png` | Raja Salah Eja, Gergasi Tatabahasa, Robot Kata Rojak, Naga Peribahasa, Maharaja Buta Huruf | 5 | 10 |
-| `assets/sprites/letupan.png` | Letupan 8 frame | 1 | 2 |
-| `assets/bg/tema1.png` hingga `tema5.png` | Hutan Belantara, Gua Kristal, Bandar Neon, Gunung Berapi, Kubu Langit | 5 | 10 |
-| `assets/ui/nyawa.png` | Ikon nyawa | 1 | 2 |
+1. Letak gambar PNG (latar lutsinar, < 300KB) dalam `assets/potret/`, cth `wira.png` dan `cikgu.png`.
+2. Dalam `index.html`, cari baris `const POTRET={};` dan tukar kepada:
+   `const POTRET={potWira:"potret/wira.png",potCikgu:"potret/cikgu.png"};`
+3. Jika tiada gambar, game guna emoji sebagai ganti.
 
-## Belum dibuat (kredit habis)
+## Ubah soalan
 
-Bahagian ini masih menggunakan lukisan Canvas atau CSS asal:
-
-- Animasi berbilang frame untuk watak dan bos. Lari, jalan dan serang kini menggunakan gerakan ringkas daripada kod.
-- Latar parallax 3 lapisan. Setiap tema kini satu gambar yang bergerak perlahan.
-- Tileset platform dan tanah.
-- Kesan peluru.
-- Kit UI: butang, panel kuiz dan bar HP bos. Hanya ikon nyawa yang siap.
+Buka `soalan.js`. Setiap soalan: `{"t":"Topik","q":"Soalan","o":["JAWAPAN BETUL","salah","salah","salah"]}` — jawapan betul **sentiasa pertama** (game akan acak susunan).
