@@ -88,6 +88,12 @@ canvas{width:100%;height:100%;display:block;image-rendering:auto}
 .sent{font-size:20px;font-weight:900;text-align:center;background:#fff;border:2px solid #b9dcff;border-radius:12px;padding:14px;margin:10px 0;line-height:1.5}
 .sent u{color:#ff5fa2;text-decoration:none}
 @media(max-width:520px){.opts{grid-template-columns:1fr}.logo{font-size:15px}}
+.potret{width:120px;height:120px;margin:-8px auto 4px;border-radius:50%;background:radial-gradient(circle,#fff,#ffd1e6);border:4px solid #fff;box-shadow:0 6px 18px #ff5fa255;display:flex;align-items:center;justify-content:center;font-size:60px;overflow:hidden}
+.potret img,.cg-img img{width:100%;height:100%;object-fit:cover;object-position:top}
+.cikgu{display:flex;align-items:flex-end;gap:10px;margin-bottom:10px}
+.cg-img{flex:0 0 72px;height:72px;border-radius:50%;background:radial-gradient(circle,#fff,#d6ecff);border:3px solid #9fd0ff;display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden}
+.bubble{position:relative;background:#fff;border:3px solid #ff8cc0;border-radius:16px;padding:8px 12px;font-weight:800;font-size:14px;color:#24305e}
+.bubble:before{content:"";position:absolute;left:-12px;bottom:12px;border:6px solid transparent;border-right-color:#ff8cc0}
 </style>
 </head>
 <body>
@@ -102,6 +108,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:auto}
 </div>
 <div class="screen" id="authScr">
  <div class="card">
+  <div class="potret" data-k="potWira"></div>
   <div class="logo">WIRA BAHASA<br>MISI KONTRA</div>
   <div class="sub">🎮 Tembak musuh • Jawab soalan • Jadi Wira Bahasa!</div>
   <div class="tabs">
@@ -131,6 +138,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:auto}
 <!-- MENU -->
 <div class="screen" id="menuScr">
  <div class="card">
+  <div class="potret" data-k="potWira"></div>
   <div class="logo">WIRA BAHASA</div>
   <div class="hello" id="hello"></div>
   <div class="sub" id="helloSub"></div>
@@ -580,6 +588,12 @@ const SH={
  letupan:{src:"sprites/letupan.png",fw:38,fh:44,px:19,py:22,a:{boom:[0,8,20]}},
  nyawa:{src:"ui/nyawa.png"}
 };
+/* Potret: tambah nama fail di sini selepas aset dijana (cth: potWira:"potret/wira.png"). Kosong = guna emoji. */
+const POTRET={};
+for(const k in POTRET)SH[k]={src:POTRET[k]};
+const POT_EMOJI={potWira:"🦸",potCikgu:"👩‍🏫"};
+function isiPotret(el,k){if(!el)return;if(IMG[k]){el.innerHTML="";const im=document.createElement("img");im.src=IMG[k].src;im.alt="";el.appendChild(im)}else el.textContent=POT_EMOJI[k]||""}
+function isiSemuaPotret(){document.querySelectorAll(".potret").forEach(function(el){isiPotret(el,el.dataset.k)})}
 for(let i=1;i<=5;i++){
  SH["bos"+i]={src:"sprites/bos"+i+".png",fw:256,fh:240,px:128,py:240,a:{idle:[0,1,1],attack:[0,1,1]}};
  SH["bg"+i]={src:"bg/tema"+i+".png"};
@@ -771,12 +785,12 @@ function pickQs(n){
 function quiz(n,done){
  const qs=pickQs(n);let i=0,ok=0;
  function showQ(){
-  const q=qs[i];let h='<div class="qhead">🛡️ KUIZ NAIK TARAF SENJATA • '+(i+1)+'/'+qs.length+'</div><div class="prog"><i style="width:'+(i/qs.length*100)+'%"></i></div><span class="tag">'+esc(q.t)+'</span>';
+  const q=qs[i];let h='<div class="cikgu"><div class="cg-img" id="cgImg"></div><div class="bubble">'+(i===0?"Jawab dengan betul untuk naik taraf senjata!":["Bagus, teruskan!","Baca soalan dengan teliti ya.","Hampir selesai!","Soalan terakhir, kamu boleh!"][i-1]||"Teruskan!")+'</div></div><div class="qhead">🛡️ KUIZ NAIK TARAF SENJATA • '+(i+1)+'/'+qs.length+'</div><div class="prog"><i style="width:'+(i/qs.length*100)+'%"></i></div><span class="tag">'+esc(q.t)+'</span>';
   if(q.p)h+='<div class="psg"><b>📖 '+esc(P[q.p].t)+'</b><br>'+esc(P[q.p].x)+'</div>';
   if(q.t==="Situasi")h+='<div class="psg">🤔 Fahami situasi di bawah.</div>';
   h+='<div class="qq">'+esc(q.q)+'</div><div class="opts">';
   q.o.forEach(function(o,k){h+='<button class="opt" data-k="'+k+'">'+esc(o)+'</button>'});
-  modal(h+'</div>');
+  modal(h+'</div>');isiPotret($("cgImg"),"potCikgu");
   document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){
    const k=+b.dataset.k;document.querySelectorAll(".opt").forEach(function(x){x.disabled=true});
    if(k===q.a){ok++;b.classList.add("good");snd(880,0.15,"triangle",0.05)}else{b.classList.add("bad");document.querySelector('.opt[data-k="'+q.a+'"]').classList.add("good");snd(140,0.3,"sawtooth",0.04)}
@@ -831,7 +845,7 @@ function mgPeribahasa(done){
 }
 
 /* auto log masuk */
-muatAset(function(){let c=null;try{c=localStorage.getItem("wbk_cur")}catch(e){}if(c&&loadUsers()[c]){user=c;menu()}else show("authScr")});
+muatAset(function(){isiSemuaPotret();let c=null;try{c=localStorage.getItem("wbk_cur")}catch(e){}if(c&&loadUsers()[c]){user=c;menu()}else show("authScr")});
 </script>
 </body>
 </html>
