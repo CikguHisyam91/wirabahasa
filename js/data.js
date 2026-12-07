@@ -89,3 +89,42 @@ const PB=[
  {s:"Sedikit-sedikit, lama-lama jadi ___",a:"bukit",o:["bukit","sungai","laut","rumah"],e:"🪙⛰️",m:"Berjimat sedikit demi sedikit akan jadi banyak."},
  {s:"Bersatu teguh, bercerai ___",a:"roboh",o:["roboh","lari","hilang","menang"],e:"🤝🏚️",m:"Perpaduan membawa kekuatan."}
 ];
+/* ================== KOSA KATA LANGKA (untuk minigame) ==================
+   w=perkataan, e=emoji klu, m=makna, c=contoh ayat.
+   ⚠ GURU: sila semak makna setiap perkataan di PRPM DBP (prpm.dbp.gov.my) sebelum digunakan. */
+const KATA_R=[
+ {w:"BAYU",e:"🌬️",m:"angin yang bertiup lembut",c:"Bayu pantai bertiup lembut pada waktu petang."},
+ {w:"SURIA",e:"☀️",m:"matahari",c:"Cahaya suria menerangi kampung pada waktu pagi."},
+ {w:"MENTARI",e:"🌅",m:"matahari",c:"Mentari terbit dari ufuk timur."},
+ {w:"RIMBA",e:"🌳",m:"hutan",c:"Harimau tinggal di dalam rimba."},
+ {w:"UNGGAS",e:"🐦",m:"burung atau haiwan bersayap",c:"Pelbagai unggas berkicau di dahan pokok."},
+ {w:"NUSA",e:"🏝️",m:"pulau; tanah air",c:"Kita mesti mencintai nusa dan bangsa."},
+ {w:"PERIGI",e:"🪣",m:"telaga, lubang tempat mengambil air",c:"Nenek menimba air dari perigi."},
+ {w:"SELUT",e:"🟫",m:"lumpur",c:"Kasut Ali penuh dengan selut selepas hujan."},
+ {w:"TERATAK",e:"🛖",m:"pondok atau rumah kecil",c:"Datuk tinggal di sebuah teratak di tepi sawah."},
+ {w:"ANJUNG",e:"🏡",m:"bahagian rumah yang menganjur ke hadapan",c:"Ayah duduk berehat di anjung rumah."},
+ {w:"PUSTAKA",e:"📚",m:"buku atau kitab",c:"Dewan Bahasa dan Pustaka menerbitkan banyak buku."},
+ {w:"BAHTERA",e:"⛵",m:"kapal atau perahu besar",c:"Bahtera itu belayar merentasi lautan."},
+ {w:"PURNAMA",e:"🌕",m:"bulan penuh",c:"Bulan purnama bersinar terang malam ini."},
+ {w:"UFUK",e:"🌄",m:"kaki langit",c:"Matahari terbenam di ufuk barat."},
+ {w:"KENCANA",e:"👑",m:"emas",c:"Puteri itu memakai mahkota kencana."}
+];
+const KATA_T=[
+ {w:"LAZUARDI",e:"🌌",m:"langit yang berwarna biru",c:"Langit lazuardi kelihatan cerah tanpa awan."},
+ {w:"NIRMALA",e:"🤍",m:"bersih, suci dan tidak bernoda",c:"Hati anak kecil itu suci dan nirmala."},
+ {w:"KIRANA",e:"✨",m:"sinar atau cahaya",c:"Kirana bulan menerangi jalan kampung."},
+ {w:"JENTAYU",e:"🦅",m:"burung dalam cerita dongeng yang mengharapkan hujan",c:"Jentayu ialah burung dalam cerita dongeng Melayu."},
+ {w:"CENDEKIAWAN",e:"🎓",m:"orang yang bijak dan berilmu",c:"Cendekiawan itu banyak menulis buku ilmiah."},
+ {w:"SANUBARI",e:"💗",m:"hati atau perasaan",c:"Nasihat ibu tersemat di sanubari saya."},
+ {w:"SAMUDERA",e:"🌊",m:"lautan yang luas",c:"Kapal itu belayar di tengah samudera."},
+ {w:"CAKERAWALA",e:"🌠",m:"langit dengan segala isinya",c:"Bintang-bintang menghiasi cakerawala."},
+ {w:"BESTARI",e:"🧠",m:"bijaksana dan berpendidikan baik",c:"Murid bestari sentiasa rajin belajar."},
+ {w:"JAUHARI",e:"💎",m:"orang yang pakar menilai permata",c:"Jauhari juga yang mengenal manikam."},
+ {w:"MANIKAM",e:"🔴",m:"batu permata",c:"Manikam itu berkilauan di dalam peti."},
+ {w:"CANDRAMAWA",e:"🐈",m:"warna hitam bercampur putih (pada bulu kucing)",c:"Kucing candramawa itu berbulu hitam dan putih."},
+ {w:"MERGASTUA",e:"🦌",m:"binatang atau haiwan liar",c:"Mergastua bebas berkeliaran di hutan simpan."},
+ {w:"PUALAM",e:"🏛️",m:"batu marmar",c:"Lantai istana itu diperbuat daripada pualam."},
+ {w:"PAWANA",e:"🍃",m:"angin",c:"Pawana bertiup kencang di puncak bukit."},
+ {w:"WAHANA",e:"🚀",m:"alat atau perantara untuk menyampaikan sesuatu",c:"Bahasa ialah wahana ilmu."},
+ {w:"HIKMAH",e:"🌟",m:"kebijaksanaan atau kebaikan yang tersembunyi",c:"Setiap kejadian pasti ada hikmahnya."}
+];

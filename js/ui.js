@@ -62,12 +62,13 @@ const keys={};
 const KM={ArrowLeft:"L",a:"L",A:"L",ArrowRight:"R",d:"R",D:"R",ArrowUp:"U",w:"U",W:"U"," ":"J",k:"J",K:"J",z:"J",Z:"J",j:"F",J:"F",x:"F",X:"F",c:"B",C:"B"};
 addEventListener("keydown",function(e){
  if(G&&G.demo&&!G.over&&G.demoT>0.5){endDemo();return}
+ if(G&&G.cine&&$("gameScr").classList.contains("on")){if(e.key==="Escape")tamatCine();else if(!e.repeat)lanjutCine();e.preventDefault();return}
  if(!$("gameScr").classList.contains("on"))return;
  const k=KM[e.key];if(k){keys[k]=true;e.preventDefault()}
  if(e.key==="p"||e.key==="Escape")togglePause();
 });
 addEventListener("keyup",function(e){const k=KM[e.key];if(k)keys[k]=false});
-$("cvWrap").addEventListener("pointerdown",function(){if(G&&G.demo&&!G.over&&G.demoT>0.5)endDemo()});
+$("cvWrap").addEventListener("pointerdown",function(){if(G&&G.demo&&!G.over&&G.demoT>0.5)endDemo();else if(G&&G.cine)lanjutCine()});
 [["tJ","J"],["tF","F"],["tB","B"]].forEach(function(b){const el=$(b[0]);
  function on(e){e.preventDefault();keys[b[1]]=true;el.classList.add("on")}function off(e){if(e)e.preventDefault();keys[b[1]]=false;el.classList.remove("on")}
  el.addEventListener("touchstart",on,{passive:false});el.addEventListener("touchend",off,{passive:false});el.addEventListener("touchcancel",function(){off()});});
@@ -123,42 +124,74 @@ function quiz(n,done){
  }
  showQ();
 }
+/* ---------- Permainan mini (lebih mencabar + kosa kata langka) ---------- */
+function senaraiKata(){return G.tahun<=3?KATA_R:KATA_T}
+function kadKata(k){return '<div class="kad"><div class="qhead" style="margin:0 0 6px">📘 KOSA KATA BAHARU</div><div class="kw">'+k.e+' '+esc(k.w)+'</div><div><b>Makna:</b> '+esc(k.m)+'</div><div class="hint" style="text-align:left">Contoh ayat: <i>'+esc(k.c)+'</i></div></div>'}
+function tamatMg(ok,n,done){
+ const penuh=ok===n;
+ modal('<div class="qhead">🎁 BONUS PERMAINAN MINI</div><div class="big">'+ok+' / '+n+'</div><p class="center">+'+(ok*500)+' markah'+(penuh?"<br>❤️ +1 Nyawa!":"")+'</p><button class="btn" id="mE">TAHAP SETERUSNYA ▶</button>');
+ $("mE").onclick=function(){closeModal();done(ok,penuh)};
+}
 function mgEjaan(done){
- const words=shuf(G.tahun<=3?ER:ET).slice(0,3);let i=0,ok=0;
+ const words=shuf(senaraiKata()).slice(0,3),masa=G.tahun<=3?45:35,ABJAD="ABDEGHIKLMNOPRSTU";let i=0,ok=0;
  function showW(){
-  const w=words[i][1],letters=shuf(w.split(""));let ch=[];
+  const K=words[i],w=K.w,pg=G.tahun<=3?2:3;let extra=[];for(let k=0;k<pg;k++)extra.push(ABJAD[Math.floor(Math.random()*ABJAD.length)]);
+  const letters=shuf(w.split("").concat(extra));let ch=[],petunjuk=false,baki=masa,habis=false;
+  const tm=setInterval(function(){baki-=0.1;const b=$("mTime");if(b)b.style.width=Math.max(0,baki/masa*100)+"%";if(baki<=0&&!habis){next(false)}},100);
   function render(){
-   let h='<div class="qhead">🔤 PERMAINAN MINI EJAAN • '+(i+1)+'/3</div><div class="hint">Lihat klu gambar dan susun huruf dengan betul</div><div class="emo">'+words[i][0]+'</div><div class="slots">';
+   let h='<div class="qhead">🔤 PERMAINAN MINI EJAAN • '+(i+1)+'/3</div><div class="prog"><i id="mTime" style="width:'+(baki/masa*100)+'%;background:linear-gradient(90deg,#ff5e5e,#ffcc33)"></i></div>'+
+    '<div class="emo">'+K.e+'</div><div class="psg"><b>Klu makna:</b> '+esc(K.m)+' <span class="hint">('+w.length+' huruf • ada huruf pengacau!)</span></div><div class="slots">';
    for(let k=0;k<w.length;k++)h+='<div class="slot">'+(ch[k]!=null?letters[ch[k]]:"")+'</div>';
    h+='</div><div class="letters">';letters.forEach(function(l,k){h+='<button class="let" data-k="'+k+'"'+(ch.indexOf(k)>=0?" disabled":"")+'>'+l+'</button>'});
-   h+='</div><div class="row"><button class="btn red" id="mDel">⌫ PADAM</button><button class="btn blue" id="mSkip">LANGKAU</button></div>';
+   h+='</div><div class="row"><button class="btn red" id="mDel">⌫ PADAM</button><button class="btn blue" id="mHint"'+(petunjuk?" disabled style='opacity:.4'":"")+'>💡 PETUNJUK</button><button class="btn blue" id="mSkip">LANGKAU</button></div>';
    modal(h);
    document.querySelectorAll(".let").forEach(function(b){b.onclick=function(){ch.push(+b.dataset.k);snd(600,0.05,"square",0.03);if(ch.length===w.length)check();else render()}});
    $("mDel").onclick=function(){ch.pop();render()};
    $("mSkip").onclick=function(){next(false)};
+   $("mHint").onclick=function(){if(petunjuk)return;petunjuk=true;
+    let n=0;while(n<ch.length&&letters[ch[n]]===w[n])n++;ch=ch.slice(0,n);
+    for(let k=0;k<letters.length;k++)if(letters[k]===w[n]&&ch.indexOf(k)<0){ch.push(k);break}
+    snd(1100,0.1,"triangle",0.04);if(ch.length===w.length)check();else render()};
   }
-  function check(){const g=ch.map(function(k){return letters[k]}).join("");next(g===w)}
-  function next(r){if(r){ok++;snd(990,0.2,"triangle",0.05)}else snd(140,0.3,"sawtooth",0.04);
-   modal('<div class="qhead">🔤 PERMAINAN MINI EJAAN</div><div class="emo">'+words[i][0]+'</div><div class="big">'+(r?"✅ BETUL!":"❌ Jawapan:")+'</div><div class="sent">'+w+'</div><button class="btn" id="mN">SETERUSNYA ▶</button>');
-   $("mN").onclick=function(){i++;if(i<3)showW();else end()}}
+  function check(){const g=ch.map(function(k){return letters[k]}).join("");if(g===w)next(true);else{snd(140,0.3,"sawtooth",0.04);ch=[];render();const m=$("mbox");m.style.animation="none";void m.offsetWidth;m.style.animation="pop .25s"}}
+  function next(r){if(habis)return;habis=true;clearInterval(tm);if(r){ok++;snd(990,0.2,"triangle",0.05)}else snd(140,0.3,"sawtooth",0.04);
+   modal('<div class="qhead">🔤 PERMAINAN MINI EJAAN</div><div class="big">'+(r?"✅ BETUL!":(baki<=0?"⏰ MASA TAMAT":"❌ Jawapan:"))+'</div><div class="sent">'+w+'</div>'+kadKata(K)+'<button class="btn" id="mN">SETERUSNYA ▶</button>');
+   $("mN").onclick=function(){i++;if(i<3)showW();else tamatMg(ok,3,done)}}
   render();
  }
- function end(){modal('<div class="qhead">🎁 BONUS PERMAINAN MINI</div><div class="big">'+ok+' / 3</div><p class="center">+'+(ok*500)+' markah'+(ok===3?"<br>❤️ +1 Nyawa!":"")+'</p><button class="btn" id="mE">TAHAP SETERUSNYA ▶</button>');$("mE").onclick=function(){closeModal();done(ok)}}
  showW();
 }
 function mgPeribahasa(done){
- const items=shuf(PB).slice(0,3);let i=0,ok=0;
+ const items=shuf(PB).slice(0,4);let i=0,ok=0;
  function showP(){
-  const it=items[i],o=shuf(it.o);
-  let h='<div class="qhead">📜 PERMAINAN MINI PERIBAHASA • '+(i+1)+'/3</div><div class="hint">Isi tempat kosong dengan perkataan yang sesuai</div><div class="emo">'+it.e+'</div><div class="sent">'+esc(it.s).replace("___","<u>______</u>")+'</div><div class="opts">';
-  o.forEach(function(x){h+='<button class="opt" data-v="'+esc(x)+'">'+esc(x)+'</button>'});
+  const it=items[i],jenis=i%2;let o,soalan;
+  if(jenis===0){o=shuf(it.o);soalan='<div class="hint">Isi tempat kosong dengan perkataan yang sesuai</div><div class="emo">'+it.e+'</div><div class="sent">'+esc(it.s).replace("___","<u>______</u>")+'</div>'}
+  else{o=shuf([it.m].concat(shuf(PB.filter(function(x){return x!==it}).map(function(x){return x.m})).slice(0,3)));soalan='<div class="hint">Apakah maksud peribahasa ini?</div><div class="emo">'+it.e+'</div><div class="sent">'+esc(it.s.replace("___",it.a))+'</div>'}
+  let h='<div class="qhead">📜 PERMAINAN MINI PERIBAHASA • '+(i+1)+'/4</div>'+soalan+'<div class="opts">';
+  o.forEach(function(x,k){h+='<button class="opt" data-k="'+k+'">'+esc(x)+'</button>'});
   modal(h+'</div>');
   document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){
-   const r=b.dataset.v===it.a;if(r){ok++;snd(990,0.2,"triangle",0.05)}else snd(140,0.3,"sawtooth",0.04);
+   const v=o[+b.dataset.k],r=jenis===0?v===it.a:v===it.m;if(r){ok++;snd(990,0.2,"triangle",0.05)}else snd(140,0.3,"sawtooth",0.04);
    modal('<div class="qhead">📜 PERMAINAN MINI PERIBAHASA</div><div class="emo">'+it.e+'</div><div class="big">'+(r?"✅ BETUL!":"❌ Belum tepat")+'</div><div class="sent">'+esc(it.s).replace("___","<u>"+esc(it.a)+"</u>")+'</div><p class="center"><b>Maksud:</b> '+esc(it.m)+'</p><button class="btn" id="mN">SETERUSNYA ▶</button>');
-   $("mN").onclick=function(){i++;if(i<3)showP();else end()};
+   $("mN").onclick=function(){i++;if(i<items.length)showP();else tamatMg(ok,items.length,done)};
   }});
  }
- function end(){modal('<div class="qhead">🎁 BONUS PERMAINAN MINI</div><div class="big">'+ok+' / 3</div><p class="center">+'+(ok*500)+' markah'+(ok===3?"<br>❤️ +1 Nyawa!":"")+'</p><button class="btn" id="mE">TAHAP SETERUSNYA ▶</button>');$("mE").onclick=function(){closeModal();done(ok)}}
  showP();
+}
+function mgKosaKata(done){
+ const L=senaraiKata(),items=shuf(L).slice(0,4);let i=0,ok=0;
+ function showK(){
+  const K=items[i],jenis=i%2,lain=shuf(L.filter(function(x){return x!==K})).slice(0,3),o=shuf([K].concat(lain));
+  let h='<div class="qhead">📘 PERMAINAN MINI KOSA KATA • '+(i+1)+'/4</div>';
+  if(jenis===0)h+='<div class="hint">Apakah maksud perkataan ini?</div><div class="sent" style="font-size:28px">'+esc(K.w)+'</div>';
+  else h+='<div class="hint">Perkataan manakah yang membawa maksud ini?</div><div class="sent">'+esc(K.m)+'</div>';
+  h+='<div class="opts">';o.forEach(function(x,k){h+='<button class="opt" data-k="'+k+'">'+esc(jenis===0?x.m:x.w)+'</button>'});
+  modal(h+'</div>');
+  document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){
+   const r=o[+b.dataset.k]===K;if(r){ok++;snd(990,0.2,"triangle",0.05)}else snd(140,0.3,"sawtooth",0.04);
+   modal('<div class="qhead">📘 PERMAINAN MINI KOSA KATA</div><div class="big">'+(r?"✅ BETUL!":"❌ Belum tepat")+'</div>'+kadKata(K)+'<button class="btn" id="mN">SETERUSNYA ▶</button>');
+   $("mN").onclick=function(){i++;if(i<items.length)showK();else tamatMg(ok,items.length,done)};
+  }});
+ }
+ showK();
 }
