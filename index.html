@@ -367,9 +367,11 @@ function buildLevel(){
  for(let x=450;x<G.len-700;x+=300+Math.random()*220){G.plats.push({x:x,y:300+Math.random()*90,w:130+Math.random()*90})}
  const gap=Math.max(120,280-d*14);
  for(let x=700;x<G.len-650;x+=gap+Math.random()*140){
-  const r=Math.random();let tp=r<0.55?"soldier":(r<0.82?"drone":"turret");
+  const r=Math.random();let tp=r<0.40?"soldier":(r<0.60?"drone":(r<0.72?"turret":(r<0.90?"lendir":"raksasa")));
   const hp=1+Math.floor(d/3);
   if(tp==="turret"){const pl=G.plats.find(function(p){return x>p.x&&x<p.x+p.w});if(!pl)tp="soldier";else{G.ens.push({tp:tp,x:pl.x+pl.w/2-16,y:pl.y-30,w:32,h:30,hp:hp+1,cd:60+Math.random()*60,on:false});continue}}
+  if(tp==="lendir"){G.ens.push({tp:tp,x:x,y:GROUND-30,w:30,h:30,hp:1,cd:30+Math.random()*40,on:false,face:-1,vy:0});continue}
+  if(tp==="raksasa"){G.ens.push({tp:tp,x:x,y:GROUND-56,w:48,h:56,hp:hp+3,cd:90+Math.random()*60,on:false,face:-1,vy:0});continue}
   if(tp==="soldier")G.ens.push({tp:tp,x:x,y:GROUND-42,w:26,h:42,hp:hp,cd:80+Math.random()*60,on:false,face:-1});
   else G.ens.push({tp:tp,x:x,y:120+Math.random()*100,by:0,w:40,h:24,hp:hp,cd:90+Math.random()*60,on:false,ph:Math.random()*6});
  }
@@ -511,6 +513,8 @@ function update(f){
  for(const e of G.ens){
   if(!e.on){if(e.x<G.cam+W+30)e.on=true;else continue}
   if(e.tp==="soldier"){const dx=p.x-e.x;e.face=dx<0?-1:1;if(Math.abs(dx)>200)e.x+=e.face*(1+d*0.08)*f;e.cd-=f;if(e.cd<=0&&!p.dead){eShoot(e.x+13+e.face*12,e.y+16,esp);e.cd=Math.max(45,130-d*7)}}
+  else if(e.tp==="lendir"||e.tp==="raksasa"){const bg=e.tp==="raksasa";e.face=p.x<e.x?-1:1;e.vy+=0.6*f;e.y+=e.vy*f;const gy=GROUND-e.h;if(e.y>=gy){e.y=gy;e.vy=0;e.cd-=f;if(e.cd<=0){e.vy=bg?-9:-7;e.cd=bg?Math.max(60,120-d*5):Math.max(25,60-d*3)}}else{e.x+=e.face*(bg?1.6:2.4+d*0.1)*f}
+   if(bg&&e.vy===0&&e.cd>20&&e.cd<22&&!p.dead)eShoot(e.x+24,e.y+20,esp)}
   else if(e.tp==="drone"){if(!e.by)e.by=e.y;e.x-=(1+d*0.05)*f;e.ph+=0.05*f;e.y=e.by+Math.sin(e.ph)*30;e.cd-=f;if(e.cd<=0&&!p.dead){G.eb.push({x:e.x+16,y:e.y+20,vx:0,vy:esp*0.9,w:8,h:8,l:200});e.cd=Math.max(50,140-d*7)}}
   else{e.cd-=f;if(e.cd<=0&&!p.dead){eShoot(e.x+16,e.y+6,esp);e.cd=Math.max(40,120-d*7)}}
   for(const b of G.pb){if(b.l>0&&!(b.hs&&b.hs.indexOf(e)>=0)&&hit(b,e)){if(b.hs)b.hs.push(e);e.hp-=b.d;if(b.k==="R"){b.ex=1;boom(b.x,b.y,"#ff9f43",20);G.shake=8;for(const o of G.ens)if(o!==e&&Math.abs(o.x-b.x)<80&&Math.abs(o.y-b.y)<80)o.hp-=3}if(!b.big)b.l=0;e.fl=5;if(e.hp<=0){boom(e.x+e.w/2,e.y+e.h/2);{const rd=Math.random();if(rd<0.03)drop(e.x,e.y,true);else if(rd<0.15)drop(e.x,e.y,false)}if(Math.random()<0.03&&!G.demo)G.loot.push({x:e.x,y:GROUND-28,w:28,h:28});G.score+=100;G.shake=6;snd(90,0.25,"sawtooth",0.05)}}}
@@ -585,6 +589,8 @@ const SH={
  dron:{src:"sprites/dron.png",fw:64,fh:48,px:32,py:36,a:{fly:[0,1,1]}},
  menara:{src:"sprites/menara.png",fw:48,fh:44,px:24,py:44,a:{idle:[0,1,1]}},
  laras:{src:"sprites/menara_laras.png",fw:40,fh:14,px:4,py:7,a:{idle:[0,1,1]}},
+ raksasa:{src:"sprites/raksasa-ejaan.png",fw:74,fh:74,px:37,py:73,a:{idle:[0,1,1]}},
+ lendir:{src:"sprites/lendir-soalan.png",fw:52,fh:52,px:26,py:44,a:{idle:[0,1,1]}},
  letupan:{src:"sprites/letupan.png",fw:38,fh:44,px:19,py:22,a:{boom:[0,8,20]}},
  nyawa:{src:"ui/nyawa.png"}
 };
@@ -721,7 +727,8 @@ function drawPlayer(){
 }
 function drawEnemies(){
  for(const e of G.ens){const x=e.x-G.cam;if(x<-60||x>W+60)continue;
-  if(e.tp==="soldier"){if(!sprSoldier(e,x))drawSoldier(x,e.y,e.face,"#c0392b",e.fl,G.t)}
+  if(e.tp==="lendir"||e.tp==="raksasa"){const k=e.tp,sq=e.vy===0?1+Math.sin(G.t*0.2)*0.06:1;cx.save();cx.translate(x+e.w/2,e.y+e.h);cx.scale(1,sq);if(!spr(k,"idle",0,0,e.face,e.fl)){cx.fillStyle=k==="lendir"?"#4cd964":"#9b59b6";cx.beginPath();cx.arc(0,-e.h/2,e.w/2,0,6.28);cx.fill()}cx.restore()}
+  else if(e.tp==="soldier"){if(!sprSoldier(e,x))drawSoldier(x,e.y,e.face,"#c0392b",e.fl,G.t)}
   else if(e.tp==="drone"&&spr("dron","fly",x+20,e.y+24,1,e.fl)){}
   else if(e.tp==="turret"&&sprTurret(e,x)){}
   else if(e.tp==="drone"){cx.fillStyle=e.fl>0?"#fff":"#8e44ad";rr(x,e.y+6,40,16,8);cx.fillStyle="#ffeb3b";cx.beginPath();cx.arc(x+20,e.y+14,5,0,6.28);cx.fill();cx.fillStyle="#bbb";const w=Math.abs(Math.sin(G.t*0.8))*18;cx.fillRect(x+4-w/2+6,e.y,w,3);cx.fillRect(x+30-w/2+4,e.y,w,3)}
