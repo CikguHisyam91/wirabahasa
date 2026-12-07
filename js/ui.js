@@ -59,7 +59,7 @@ function isiSemuaPotret(){document.querySelectorAll(".potret").forEach(function(
 
 /* ================== KAWALAN (papan kekunci & sentuh) ================== */
 const keys={};
-const KM={ArrowLeft:"L",a:"L",A:"L",ArrowRight:"R",d:"R",D:"R",ArrowUp:"U",w:"U",W:"U"," ":"J",k:"J",K:"J",z:"J",Z:"J",j:"F",J:"F",x:"F",X:"F",c:"B",C:"B"};
+const KM={ArrowLeft:"L",a:"L",A:"L",ArrowRight:"R",d:"R",D:"R",ArrowUp:"U",w:"U",W:"U",ArrowDown:"D",s:"D",S:"D"," ":"J",k:"J",K:"J",z:"J",Z:"J",j:"F",J:"F",x:"F",X:"F",c:"B",C:"B"};
 addEventListener("keydown",function(e){
  if(G&&G.demo&&!G.over&&G.demoT>0.5){endDemo();return}
  if(G&&G.cine&&$("gameScr").classList.contains("on")){if(e.key==="Escape")tamatCine();else if(!e.repeat)lanjutCine();e.preventDefault();return}
@@ -74,8 +74,8 @@ $("cvWrap").addEventListener("pointerdown",function(){if(G&&G.demo&&!G.over&&G.d
  el.addEventListener("touchstart",on,{passive:false});el.addEventListener("touchend",off,{passive:false});el.addEventListener("touchcancel",function(){off()});});
 (function(){const dp=$("dpad"),kn=$("knob");let id=null;
  function upd(t){const r=dp.getBoundingClientRect(),cxp=r.left+r.width/2,cyp=r.top+r.height/2;let dx=t.clientX-cxp,dy=t.clientY-cyp;const m=Math.hypot(dx,dy),mx=r.width/2-20;if(m>mx){dx=dx/m*mx;dy=dy/m*mx}
-  kn.style.transform="translate("+dx+"px,"+dy+"px)";keys.L=dx<-18;keys.R=dx>18;keys.U=dy<-26}
- function end(){id=null;keys.L=keys.R=keys.U=false;kn.style.transform=""}
+  kn.style.transform="translate("+dx+"px,"+dy+"px)";keys.L=dx<-18;keys.R=dx>18;keys.U=dy<-26;keys.D=dy>30}
+ function end(){id=null;keys.L=keys.R=keys.U=keys.D=false;kn.style.transform=""}
  dp.addEventListener("touchstart",function(e){e.preventDefault();const t=e.changedTouches[0];id=t.identifier;upd(t)},{passive:false});
  dp.addEventListener("touchmove",function(e){e.preventDefault();for(const t of e.changedTouches)if(t.identifier===id)upd(t)},{passive:false});
  dp.addEventListener("touchend",function(e){e.preventDefault();for(const t of e.changedTouches)if(t.identifier===id)end()},{passive:false});
