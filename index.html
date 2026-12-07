@@ -585,9 +585,9 @@ function gameOver(){
    px,py = titik dalam frame yang diletakkan pada tengah-bawah kotak watak */
 const SH={
  wira:{src:"sprites/wira.png",fw:96,fh:80,px:48,py:80,a:{idle:[0,1,1],run:[0,1,1],jump:[1,1,1],shoot:[0,1,1],up:[2,1,1],diag:[3,1,1]}},
- askar:{src:"sprites/askar.png",fw:80,fh:60,px:40,py:60,a:{walk:[0,1,1],shoot:[0,1,1]}},
- dron:{src:"sprites/dron.png",fw:64,fh:48,px:32,py:36,a:{fly:[0,1,1]}},
- menara:{src:"sprites/menara.png",fw:48,fh:44,px:24,py:44,a:{idle:[0,1,1]}},
+ askar:{src:"sprites/askar.png",fw:67,fh:83,px:30,py:83,sc:0.72,a:{walk:[0,1,1],shoot:[0,1,1]}},
+ dron:{src:"sprites/dron.png",fw:69,fh:67,px:34,py:40,sc:0.72,a:{fly:[0,1,1]}},
+ menara:{src:"sprites/menara.png",fw:66,fh:63,px:33,py:63,sc:0.62,a:{idle:[0,1,1]}},
  laras:{src:"sprites/menara_laras.png",fw:40,fh:14,px:4,py:7,a:{idle:[0,1,1]}},
  raksasa:{src:"sprites/raksasa-ejaan.png",fw:74,fh:74,px:37,py:73,a:{idle:[0,1,1]}},
  lendir:{src:"sprites/lendir-soalan.png",fw:52,fh:52,px:26,py:44,a:{idle:[0,1,1]}},
@@ -624,7 +624,7 @@ function muatAset(selesai){
 function sprF(k,an,fr,x,y,face,fl){
  const s=SH[k],im=IMG[k];if(!im)return false;
  const a=s.a[an],n=Math.floor(fr)%a[1];
- cx.save();cx.imageSmoothingEnabled=false;cx.translate(Math.round(x),Math.round(y));cx.scale(face,1);
+ cx.save();cx.imageSmoothingEnabled=false;const sc=s.sc||1;cx.translate(Math.round(x),Math.round(y));cx.scale(face*sc,sc);
  function lukis(){cx.drawImage(im,n*s.fw,a[0]*s.fh,s.fw,s.fh,-s.px,-s.py,s.fw,s.fh)}
  lukis();
  if(fl>0){cx.globalCompositeOperation="lighter";lukis()}
@@ -729,7 +729,7 @@ function drawEnemies(){
  for(const e of G.ens){const x=e.x-G.cam;if(x<-60||x>W+60)continue;
   if(e.tp==="lendir"||e.tp==="raksasa"){const k=e.tp,sq=e.vy===0?1+Math.sin(G.t*0.2)*0.06:1;cx.save();cx.translate(x+e.w/2,e.y+e.h);cx.scale(1,sq);if(!spr(k,"idle",0,0,e.face,e.fl)){cx.fillStyle=k==="lendir"?"#4cd964":"#9b59b6";cx.beginPath();cx.arc(0,-e.h/2,e.w/2,0,6.28);cx.fill()}cx.restore()}
   else if(e.tp==="soldier"){if(!sprSoldier(e,x))drawSoldier(x,e.y,e.face,"#c0392b",e.fl,G.t)}
-  else if(e.tp==="drone"&&spr("dron","fly",x+20,e.y+24,1,e.fl)){}
+  else if(e.tp==="drone"&&spr("dron","fly",x+20,e.y+24+Math.sin(G.t*0.15)*2,-1,e.fl)){}
   else if(e.tp==="turret"&&sprTurret(e,x)){}
   else if(e.tp==="drone"){cx.fillStyle=e.fl>0?"#fff":"#8e44ad";rr(x,e.y+6,40,16,8);cx.fillStyle="#ffeb3b";cx.beginPath();cx.arc(x+20,e.y+14,5,0,6.28);cx.fill();cx.fillStyle="#bbb";const w=Math.abs(Math.sin(G.t*0.8))*18;cx.fillRect(x+4-w/2+6,e.y,w,3);cx.fillRect(x+30-w/2+4,e.y,w,3)}
   else{cx.fillStyle=e.fl>0?"#fff":"#7f8c8d";rr(x,e.y+10,32,20,5);const a=Math.atan2(G.p.y+20-e.y,G.p.x-e.x);cx.save();cx.translate(x+16,e.y+12);cx.rotate(a);cx.fillStyle="#2c3e50";cx.fillRect(0,-4,22,8);cx.restore();cx.fillStyle="#e74c3c";cx.beginPath();cx.arc(x+16,e.y+12,6,0,6.28);cx.fill()}
