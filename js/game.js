@@ -248,6 +248,8 @@ function kemaskini(f){
   if(!e.on){if(e.x<G.cam+W+30){e.on=true;if(e.tp==="soldier"&&Math.random()<0.6)cakap(e)}else continue}
   if(e.tp==="soldier"&&!e.mati){e.bualT=(e.bualT||0)+f;if(e.bualT>420&&Math.random()<0.004*f)cakap(e)}
   if(e.bub){e.bubT-=f;if(e.bubT<=0){e.bub.destroy();e.bub=null}}
+  if(e.mati&&e.rebah>0){e.rebah-=f;if(e.rebah>45)e.x-=e.face*1.5*f;continue}
+  if(e.mati&&e.tp==="soldier"&&e.bakar>0&&e.bakar<=30){e.bakar-=f;if(Math.random()<0.3*f)G.asap.emitParticleAt(e.x+e.w/2,e.y+4,1);continue}
   if(e.mati){if(e.bakar>0){e.bakar-=f;e.x+=e.lari*(e.tp==="raksasa"?3:4.5)*f;if(e.tp==="drone"){e.y+=2.2*f;if(e.y>GROUND-e.h){e.y=GROUND-e.h}}
     for(let k=0;k<2;k++)G.api.emitParticleAt(e.x+Math.random()*e.w,e.y+e.h*0.2+Math.random()*e.h*0.7,1);
     if(e.bakar<=0){G.debu.setParticleTint(0x555555);G.debu.explode(18,e.x+e.w/2,e.y+e.h/2)}}
@@ -263,11 +265,11 @@ function kemaskini(f){
    if(e.hp<=0&&!e.mati){e.mati=1;
     if(e.tp==="soldier"){if(b.k==="F")terapung(e,BUAL_BAKAR);else if(Math.random()<0.5)terapung(e,BUAL_MATI)}
     if(b.k==="F"){e.bakar=e.tp==="turret"?70:100;e.lari=e.tp==="turret"?0:(e.x<p.x?-1:1);snd(300,0.4,"sawtooth",0.03)}
-    else if(b.k==="S")hancur(e);else boom(e.x+e.w/2,e.y+e.h/2);const rd=Math.random();if(rd<0.03)drop(e.x,e.y,true);else if(rd<0.15)drop(e.x,e.y,false);if(Math.random()<0.03&&!G.demo)G.loot.push({x:e.x,y:GROUND-28,w:28,h:28});G.score+=100;goncang(6);snd(90,0.25,"sawtooth",0.05)}}}
+    else if(b.k==="S")hancur(e);else if(e.tp==="soldier"&&e.o&&e.o.anims){e.rebah=70;e.rebahK=(b.k==="R"||b.cg)?"a_pengsan":"a_jatuh";boom(e.x+e.w/2,e.y+e.h/2,"#ffffff",8);if(e.bub){e.bub.destroy();e.bub=null}}else boom(e.x+e.w/2,e.y+e.h/2);const rd=Math.random();if(rd<0.03)drop(e.x,e.y,true);else if(rd<0.15)drop(e.x,e.y,false);if(Math.random()<0.03&&!G.demo)G.loot.push({x:e.x,y:GROUND-28,w:28,h:28});G.score+=100;goncang(6);snd(90,0.25,"sawtooth",0.05)}}}
   if(e.fl>0)e.fl-=f;
   if(!p.dead&&p.inv<=0&&e.hp>0&&hit(p,e))hurt(2);
  }
- G.ens=saring(G.ens,function(e){return (e.hp>0||e.bakar>0)&&e.x>G.cam-120});
+ G.ens=saring(G.ens,function(e){return (e.hp>0||e.bakar>0||e.rebah>0)&&e.x>G.cam-120});
  updLoot(f);
  /* kotak kayu & medikit */
  for(const c of G.crates){if(c.fl>0)c.fl-=f;for(const b of G.pb){if(b.l>0&&c.hp>0&&hit(b,c)){c.hp--;c.fl=5;b.l=0;if(c.hp<=0){boom(c.x+14,c.y+14,"#c8a165",12);drop(c.x+2,c.y,Math.random()<0.25);G.score+=50}}}}
@@ -363,19 +365,25 @@ function lukis(s){
  /* musuh */
  for(const e of G.ens){
   if(!e.o){
-   if(e.tp==="soldier")e.o=gbr(s,"askar",30/67,1,0.72,5,0xc0392b,26,42);
+   if(e.tp==="soldier")e.o=s.textures.exists("askar")?s.add.sprite(0,0,"askar",0).setOrigin(0.5,86/88).setDepth(5):gbr(s,"askar",0.5,1,1,5,0xc0392b,26,42);
    else if(e.tp==="drone")e.o=gbr(s,"dron",34/69,40/67,0.72,5,0x8e44ad,40,24).setFlipX(true);
    else if(e.tp==="turret"){e.o=gbr(s,"menara",0.5,1,0.62,5,0x7f8c8d,32,30);e.o2=gbr(s,"laras",4/40,0.5,1,5.1,0x2c3e50,22,8)}
    else if(e.tp==="lendir")e.o=gbr(s,"lendir",26/52,44/52,1,5,0x4cd964,30,30);
    else e.o=gbr(s,"raksasa",37/74,73/74,1,5,0x9b59b6,48,56);
   }
   const o=e.o;
-  if(e.tp==="soldier"){const jalan=e.cd>=15&&Math.abs(G.p.x-e.x)>200;o.setPosition(e.x+13,e.y+e.h-(jalan?Math.abs(Math.sin(G.t*0.4))*3:0)).setFlipX(e.face<0)}
+  if(e.tp==="soldier"){o.setPosition(e.x+13,e.y+e.h);
+   if(o.anims){const main=function(k){if(!o.anims.currentAnim||o.anims.currentAnim.key!==k)o.play(k)};
+    if(e.rebah>0){main(e.rebahK);o.setFlipX(e.face<0).setAlpha(Math.min(1,e.rebah/20))}
+    else if(e.bakar>0){main(e.bakar>30?"a_panik":"a_hangus");o.setFlipX(e.bakar>30?e.lari<0:e.face<0)}
+    else{main(e.cd<15?"a_tembak":(e.cd>=15&&Math.abs(G.p.x-e.x)>200)?"a_jalan":"a_diam");o.setFlipX(e.face<0)}}
+   else o.setFlipX(e.face<0)}
   else if(e.tp==="drone")o.setPosition(e.x+20,e.y+24+Math.sin(G.t*0.15)*2);
   else if(e.tp==="turret"){o.setPosition(e.x+16,e.y+e.h);e.o2.setPosition(e.x+16,e.y+12).setRotation(Math.atan2(G.p.y+20-e.y,G.p.x-e.x))}
   else{const sq=e.vy===0?1+Math.sin(G.t*0.2)*0.06:1;o.setPosition(e.x+e.w/2,e.y+e.h);if(o.texture.key!=="px")o.setScale(1,sq)}
   if(e.bub)e.bub.setPosition(Math.max(G.cam+110,Math.min(G.cam+W-110,e.x+e.w/2)),e.y-34);
-  if(e.bakar>0){const k=e.bakar/100;o.setTint(Phaser.Display.Color.GetColor(140+Math.floor(k*80),Math.floor(50+k*60),20));if(e.o2)e.o2.setTint(0x552200);o.setAlpha(Math.min(1,e.bakar/20));if(e.o2)e.o2.setAlpha(Math.min(1,e.bakar/20));
+  if(e.tp==="soldier"&&o.anims&&e.bakar>0&&!(e.rebah>0)){if(e.bakar>30){o.setTint(0xffc090);o.y-=Math.abs(Math.sin(G.t*0.8))*4}else{o.clearTint();o.setAlpha(Math.min(1,e.bakar/12))}}
+  else if(e.bakar>0){const k=e.bakar/100;o.setTint(Phaser.Display.Color.GetColor(140+Math.floor(k*80),Math.floor(50+k*60),20));if(e.o2)e.o2.setTint(0x552200);o.setAlpha(Math.min(1,e.bakar/20));if(e.o2)e.o2.setAlpha(Math.min(1,e.bakar/20));
    if(e.lari){o.y-=Math.abs(Math.sin(G.t*0.8))*6;if(e.tp==="soldier")o.setFlipX(e.lari<0);else if(e.tp==="drone")o.setFlipX(e.lari<0);o.setRotation(e.lari*0.15)}}
   else if(e.fl>0){o.setTintFill(0xffffff);if(e.o2)e.o2.setTintFill(0xffffff)}else if(o.texture.key!=="px"){o.clearTint();if(e.o2)e.o2.clearTint()}
  }
@@ -622,7 +630,7 @@ class Adegan extends Phaser.Scene{
   this.load.on("progress",function(v){const pc=Math.round(v*100);$("loadBar").style.width=pc+"%";$("loadTxt").textContent="Memuatkan... "+pc+"%"});
   this.load.spritesheet("wira","assets/sprites/wira.png",{frameWidth:92,frameHeight:88});
   this.load.image("wiraB","assets/sprites/wira_besar.png");
-  this.load.image("askar","assets/sprites/askar.png");
+  this.load.spritesheet("askar","assets/sprites/askar.png",{frameWidth:96,frameHeight:88});
   this.load.image("dron","assets/sprites/dron.png");
   this.load.image("menara","assets/sprites/menara.png");
   this.load.image("laras","assets/sprites/menara_laras.png");
@@ -646,6 +654,14 @@ class Adegan extends Phaser.Scene{
    A.create({key:"w_rehat",frames:fr(12,14),frameRate:2,repeat:-1,yoyo:true});
    A.create({key:"w_lari",frames:fr(16,19),frameRate:11,repeat:-1});
    A.create({key:"w_serong",frames:fr(24,27),frameRate:12,repeat:-1})}
+  if(!this.anims.exists("a_diam")&&this.textures.exists("askar")){const A=this.anims,fr=function(a,b){return A.generateFrameNumbers("askar",{start:a,end:b})};
+   A.create({key:"a_diam",frames:fr(0,3),frameRate:4,repeat:-1,yoyo:true});
+   A.create({key:"a_jalan",frames:fr(4,7),frameRate:8,repeat:-1});
+   A.create({key:"a_tembak",frames:fr(8,11),frameRate:12,repeat:-1});
+   A.create({key:"a_jatuh",frames:fr(12,15),frameRate:10});
+   A.create({key:"a_panik",frames:fr(16,19),frameRate:12,repeat:-1});
+   A.create({key:"a_pengsan",frames:fr(20,23),frameRate:8});
+   A.create({key:"a_hangus",frames:fr(24,27),frameRate:6})}
   if(!this.anims.exists("letup")&&this.textures.exists("letupan"))this.anims.create({key:"letup",frames:this.anims.generateFrameNumbers("letupan",{start:0,end:7}),frameRate:20,hideOnComplete:true});
   if(!G){
    if(!SIAP){SIAP=true;isiSemuaPotret();let c=null;try{c=localStorage.getItem("wbk_cur")}catch(e){}if(c&&loadUsers()[c]){user=c;menu()}else show("authScr")}
