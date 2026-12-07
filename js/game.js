@@ -22,7 +22,7 @@ function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 function mudahAlih(){return ("ontouchstart" in window)||matchMedia("(pointer:coarse)").matches}
 /* buang entiti dari senarai + padam gambarnya */
 function saring(arr,kekal){const out=[];for(const e of arr){if(kekal(e))out.push(e);else padam(e)}return out}
-function padam(e){if(e.o){e.o.destroy();e.o=null}if(e.o2){e.o2.destroy();e.o2=null}}
+function padam(e){if(e.bub){e.bub.destroy();e.bub=null}if(e.o){e.o.destroy();e.o=null}if(e.o2){e.o2.destroy();e.o2=null}}
 function kosong(arr){for(const e of arr)padam(e);return []}
 function goncang(v){if(SC)SC.cameras.main.shake(Math.min(700,v*18),Math.min(0.02,v*0.0005))}
 
@@ -86,7 +86,7 @@ function binaTahap(s){
  G.boss={x:G.len-230,y:200,w:170,h:220,hp:bhp,max:bhp,cd:90,t:0,name:BOSSES[(n-1)%BOSSES.length],dead:false,flash:0};
  G.boss.o=gbr(s,"bos"+(ti+1),0.5,1,1,4,0x6c3483,170,220);
  /* pemain */
- G.po=gbr(s,"wira",0.5,1,1,6,0x2e86de,26,44);
+ G.po=s.textures.exists("wira")?s.add.sprite(0,0,"wira",0).setOrigin(0.5,86/88).setDepth(6):gbr(s,"wira",0.5,1,1,6,0x2e86de,26,44);
  G.gfx=s.add.graphics().setDepth(6.5);
  G.zzz=s.add.text(0,0,"Zzz",{fontFamily:"Nunito",fontSize:"16px",color:"#ffffff",fontStyle:"bold",stroke:"#24305e",strokeThickness:3}).setOrigin(0.5).setDepth(6.6).setVisible(false);
  spawnPlayer(80);
@@ -125,7 +125,7 @@ function gbr(s,key,ox,oy,sc,depth,warna,w,h){
 function fire(){
  const p=G.p,t=G.tier;let dx=p.face,dy=0;
  if(keys.U){if(keys.L||keys.R){dx=p.face*0.7;dy=-0.7}else{dx=0;dy=-1}}
- const ox=p.x+p.w/2+(dy===-1?p.face*4:p.face*16),oy=dy===-1?p.y-6:p.y+20;
+ const ox=p.x+p.w/2+(dy===-1?p.face*4:p.face*22),oy=dy===-1?p.y-6:p.y+p.h-(p.lutut?20:28);
  function b(ang,sp,o){const c=Math.cos(ang),s=Math.sin(ang);const vx=dx*c-dy*s,vy=dx*s+dy*c;const q={x:ox,y:oy,vx:vx*sp,vy:vy*sp,w:8,h:8,d:1,l:80,k:"P"};for(const k in o)q[k]=o[k];if(q.k==="L"&&dy===-1){q.w=6;q.h=40;q.y-=34}else if(q.k==="L"){q.w=40;q.h=6;if(dx<0)q.x-=32}G.pb.push(q);return q}
  if(t===0){b(0,11,{});p.cd=14;snd(520,0.08,"square",0.03)}
  else if(t===1){b((Math.random()-0.5)*0.12,13,{k:"H",w:10,h:6});p.cd=4;snd(420+Math.random()*80,0.04,"square",0.025)}
@@ -147,6 +147,33 @@ function boom(x,y,c,n){
  if(SC.textures.exists("letupan")){const sp=SC.add.sprite(x,y,"letupan").setDepth(8);sp.play("letup");sp.once("animationcomplete",function(){sp.destroy()})}
 }
 /* musuh berkecai jadi debu (kena senapang patah) */
+/* ---------- Dialog askar (bahasa rojak, singkatan & salah eja + versi betul) ---------- */
+const BUAL=[
+ ["Wei! Sapa bagi lu masuk sini?","Siapakah yang membenarkan awak masuk ke sini?"],
+ ["Bro, eja betul2? So boring lah!","Ejaan yang betul tidak membosankan."],
+ ["Sy x suka bc buku, bro!","Saya tidak suka membaca buku."],
+ ["Alamak, dia dtg dah!","Alamak, dia sudah datang!"],
+ ["Skolah ke sekolah, same same lah!","Ejaan yang betul ialah 'sekolah'."],
+ ["Kami geng bahasa rojak, ok?","Kami kumpulan bahasa rojak."],
+ ["Why u so serius one?","Mengapakah awak begitu serius?"],
+ ["Tatabahasa tu boleh mkn ke?","Tatabahasa ialah peraturan bahasa."],
+ ["Cpt2! Tembak dia!","Cepat! Tembak dia!"],
+ ["Aku x phm ayat penuh2 ni...","Aku tidak faham ayat yang lengkap ini."],
+ ["Tq bro, jumpe lg!","Terima kasih, jumpa lagi!"],
+ ["Hari ni sy x dtg skolah.","Hari ini saya tidak datang ke sekolah."]
+];
+const BUAL_MATI=["Adoiii!","Sakit wei!","Ok ok, sy surrender!","Nanti sy blaja eja betul2...","Aiyo, kalah lagi..."];
+const BUAL_BAKAR=["Panas! Panas!","Tolong! Air! Air!","Aduh, seluar sy terbakar!"];
+function cakap(e){
+ if(G.demo||G.cine||(G.bualCd||0)>G.t)return;G.bualCd=G.t+150;e.bualT=0;
+ const L=BUAL[Math.floor(Math.random()*BUAL.length)];if(e.bub)e.bub.destroy();
+ e.bub=SC.add.text(0,0,"💬 "+L[0]+"\n✔ "+L[1],{fontFamily:"Nunito",fontSize:"13px",color:"#24305e",backgroundColor:"#fffffff0",padding:{x:7,y:4},fontStyle:"bold",align:"center",lineSpacing:2}).setOrigin(0.5,1).setDepth(9);
+ e.bubT=190;snd(520,0.05,"square",0.015);
+}
+function terapung(e,senarai){
+ const t=SC.add.text(e.x+e.w/2,e.y-6,senarai[Math.floor(Math.random()*senarai.length)],{fontFamily:"Nunito",fontSize:"14px",color:"#ffffff",fontStyle:"bold",stroke:"#000000",strokeThickness:4}).setOrigin(0.5,1).setDepth(9);
+ SC.tweens.add({targets:t,y:t.y-40,alpha:0,duration:1300,delay:300,onComplete:function(){t.destroy()}});
+}
 function hancur(e){
  G.debu.setParticleTint(0xc8b48c);G.debu.explode(45,e.x+e.w/2,e.y+e.h/2);snd(180,0.2,"triangle",0.04);
  if(!e.o)return;const o=e.o,gh=SC.add.image(o.x,o.y,o.texture.key,o.frame.name).setOrigin(o.originX,o.originY).setScale(o.scaleX,o.scaleY).setFlipX(o.flipX).setDepth(5);
@@ -191,7 +218,8 @@ function kemaskini(f){
  /* pemain */
  if(!p.dead){
   const spd=3.6;p.vx=0;
-  if(keys.L){p.vx=-spd;p.face=-1} if(keys.R){p.vx=spd;p.face=1}
+  const lutut=keys.D&&p.onG;if(lutut&&!p.lutut){p.lutut=true;p.y+=14;p.h=30}else if(!lutut&&p.lutut){p.lutut=false;p.y-=14;p.h=44}
+  if(keys.L){p.vx=p.lutut?0:-spd;p.face=-1} if(keys.R){p.vx=p.lutut?0:spd;p.face=1}
   if(keys.J&&p.onG){p.vy=-12.5;p.onG=false;snd(300,0.1,"triangle",0.03)}
   p.vy+=0.6*f;if(p.vy>14)p.vy=14;
   p.x+=p.vx*f;const oy=p.y;p.y+=p.vy*f;p.onG=false;
@@ -203,7 +231,7 @@ function kemaskini(f){
   else{if(p.fw&&p.ch>=35)fireCharge(p.ch>=90?2:1);p.fw=false;p.ch=0}
   p.ut=keys.U?0:(p.ut===undefined?99:p.ut+f);
   if(p.inv>0)p.inv-=f;
-  if(keys.L||keys.R||keys.J||keys.F||keys.U||keys.B||!p.onG)p.rehat=0;else{p.rehat=(p.rehat||0)+f;if(p.rehat>180&&Math.floor((p.rehat-180)/180)>Math.floor((p.rehat-180-f)/180)&&G.hp<G.maxHp){G.hp++;snd(1300,0.1,"triangle",0.02)}}
+  if(keys.L||keys.R||keys.J||keys.F||keys.U||keys.B||keys.D||!p.onG)p.rehat=0;else{p.rehat=(p.rehat||0)+f;if(p.rehat>180&&Math.floor((p.rehat-180)/180)>Math.floor((p.rehat-180-f)/180)&&G.hp<G.maxHp){G.hp++;snd(1300,0.1,"triangle",0.02)}}
   if(p.onG&&p.vx&&Math.floor(G.t/9)>Math.floor((G.t-f)/9)){G.debu.setParticleTint(0xbbaa88);G.debu.explode(3,p.x+13-p.face*8,p.y+p.h-2)}
   if(!G.bossOn){G.cam=Math.max(G.cam,Math.min(p.x-360,G.len-W))}
   if(!G.bossOn&&G.cam>=G.len-W-1){G.bossOn=true;G.eb=kosong(G.eb);if(G.demo){G.banner="⚠ AMARAN! BOS: "+G.boss.name;G.bannerT=150;snd(110,0.6,"sawtooth",0.06)}else{G.boss.y=-300;mulaCine("bos")}}
@@ -217,7 +245,9 @@ function kemaskini(f){
  /* musuh */
  const esp=2.6+d*0.25;
  for(const e of G.ens){
-  if(!e.on){if(e.x<G.cam+W+30)e.on=true;else continue}
+  if(!e.on){if(e.x<G.cam+W+30){e.on=true;if(e.tp==="soldier"&&Math.random()<0.6)cakap(e)}else continue}
+  if(e.tp==="soldier"&&!e.mati){e.bualT=(e.bualT||0)+f;if(e.bualT>420&&Math.random()<0.004*f)cakap(e)}
+  if(e.bub){e.bubT-=f;if(e.bubT<=0){e.bub.destroy();e.bub=null}}
   if(e.mati){if(e.bakar>0){e.bakar-=f;e.x+=e.lari*(e.tp==="raksasa"?3:4.5)*f;if(e.tp==="drone"){e.y+=2.2*f;if(e.y>GROUND-e.h){e.y=GROUND-e.h}}
     for(let k=0;k<2;k++)G.api.emitParticleAt(e.x+Math.random()*e.w,e.y+e.h*0.2+Math.random()*e.h*0.7,1);
     if(e.bakar<=0){G.debu.setParticleTint(0x555555);G.debu.explode(18,e.x+e.w/2,e.y+e.h/2)}}
@@ -231,6 +261,7 @@ function kemaskini(f){
    if(b.k==="R"){b.ex=1;boom(b.x,b.y,"#ff9f43",20);goncang(8);for(const o of G.ens)if(o!==e&&Math.abs(o.x-b.x)<80&&Math.abs(o.y-b.y)<80)o.hp-=3}
    if(!b.big)b.l=0;e.fl=5;
    if(e.hp<=0&&!e.mati){e.mati=1;
+    if(e.tp==="soldier"){if(b.k==="F")terapung(e,BUAL_BAKAR);else if(Math.random()<0.5)terapung(e,BUAL_MATI)}
     if(b.k==="F"){e.bakar=e.tp==="turret"?70:100;e.lari=e.tp==="turret"?0:(e.x<p.x?-1:1);snd(300,0.4,"sawtooth",0.03)}
     else if(b.k==="S")hancur(e);else boom(e.x+e.w/2,e.y+e.h/2);const rd=Math.random();if(rd<0.03)drop(e.x,e.y,true);else if(rd<0.15)drop(e.x,e.y,false);if(Math.random()<0.03&&!G.demo)G.loot.push({x:e.x,y:GROUND-28,w:28,h:28});G.score+=100;goncang(6);snd(90,0.25,"sawtooth",0.05)}}}
   if(e.fl>0)e.fl-=f;
@@ -309,16 +340,20 @@ function lukis(s){
  G.tanah.tilePositionX=G.cam;
  const p=G.p,po=G.po;
  /* pemain */
- const an=!p.onG?1:(keys.U&&!(keys.L||keys.R))?2:keys.U?3:0;
- if(po.texture.key==="wira")po.setFrame(an);
- const lari=p.onG&&p.vx,rehat=p.onG&&!p.vx&&(p.rehat||0)>180;
- let sx=1,sy=1,rot=0,dy=0;
- if(lari){const ph=Math.sin(G.t*0.45);dy=-Math.abs(ph)*6;rot=p.face*0.1+ph*0.05;sy=1-Math.abs(Math.cos(G.t*0.45))*0.06;sx=1+Math.abs(Math.cos(G.t*0.45))*0.04}
- else if(!p.onG){sy=p.vy<0?1.06:0.97;sx=p.vy<0?0.95:1.03}
- else if(rehat){const k=Math.min(1,((p.rehat||0)-180)/20);sy=1-0.2*k+Math.sin(G.t*0.05)*0.012;sx=1+0.06*k;rot=-p.face*0.06*k}
- else{sy=1+Math.sin(G.t*0.08)*0.015}
- po.setPosition(p.x+13,p.y+p.h+dy).setFlipX(p.face<0).setRotation(rot);
- if(po.texture.key==="wira")po.setScale(sx,sy);
+ const lari=p.onG&&p.vx,rehat=p.onG&&!p.vx&&!p.lutut&&(p.rehat||0)>180;let rot=0;
+ if(po.anims){
+  const main=function(k){if(!po.anims.isPlaying||po.anims.currentAnim.key!==k)po.play(k)},beku=function(n){po.anims.stop();po.setFrame(n)};
+  if(!p.onG)beku(p.vy<-6?20:p.vy<0?21:p.vy<6?22:23);
+  else if(p.lutut){if(keys.F)main("w_lutut");else beku(8)}
+  else if(keys.U){main("w_serong");if(!(keys.L||keys.R))rot=-p.face*0.55}
+  else if(lari)main("w_lari");
+  else if(rehat)main("w_rehat");
+  else if(p.bangun>0)beku(15);
+  else if(keys.F||p.cd>2)main("w_tembak");
+  else main("w_diam");
+ }
+ if(p.rehatLepas>180&&!rehat)p.bangun=30;p.rehatLepas=rehat?(p.rehat||0):0;if(p.bangun>0)p.bangun--;
+ po.setPosition(p.x+13,p.y+p.h).setFlipX(p.face<0).setRotation(rot);
  G.zzz.setVisible(rehat&&!p.dead).setPosition(p.x+13+p.face*14+Math.sin(G.t*0.05)*4,p.y-14-((G.t*0.4)%18)).setAlpha(1-((G.t*0.4)%18)/18);
  po.setVisible(!p.dead&&!(p.inv>0&&Math.floor(p.inv/4)%2));
  const g=G.gfx;g.clear();
@@ -339,6 +374,7 @@ function lukis(s){
   else if(e.tp==="drone")o.setPosition(e.x+20,e.y+24+Math.sin(G.t*0.15)*2);
   else if(e.tp==="turret"){o.setPosition(e.x+16,e.y+e.h);e.o2.setPosition(e.x+16,e.y+12).setRotation(Math.atan2(G.p.y+20-e.y,G.p.x-e.x))}
   else{const sq=e.vy===0?1+Math.sin(G.t*0.2)*0.06:1;o.setPosition(e.x+e.w/2,e.y+e.h);if(o.texture.key!=="px")o.setScale(1,sq)}
+  if(e.bub)e.bub.setPosition(Math.max(G.cam+110,Math.min(G.cam+W-110,e.x+e.w/2)),e.y-34);
   if(e.bakar>0){const k=e.bakar/100;o.setTint(Phaser.Display.Color.GetColor(140+Math.floor(k*80),Math.floor(50+k*60),20));if(e.o2)e.o2.setTint(0x552200);o.setAlpha(Math.min(1,e.bakar/20));if(e.o2)e.o2.setAlpha(Math.min(1,e.bakar/20));
    if(e.lari){o.y-=Math.abs(Math.sin(G.t*0.8))*6;if(e.tp==="soldier")o.setFlipX(e.lari<0);else if(e.tp==="drone")o.setFlipX(e.lari<0);o.setRotation(e.lari*0.15)}}
   else if(e.fl>0){o.setTintFill(0xffffff);if(e.o2)e.o2.setTintFill(0xffffff)}else if(o.texture.key!=="px"){o.clearTint();if(e.o2)e.o2.clearTint()}
@@ -484,13 +520,13 @@ function mulaCine(k,selesai){
   c.amaran=cTeks(c,W/2,H/2-40,30,"#ff3b3b",PS,0.5,0.5).setText("⚠ AMARAN ⚠");
   c.nama=cTeks(c,W/2,H/2-10,30,"#ffcc33",PS,0.5,0.5).setText(G.boss.name.toUpperCase()).setVisible(false);
   c.sub=cTeks(c,W/2,H/2+34,12,"#ffffff",PS,0.5,0.5).setText("BOS TAHAP "+G.lv).setVisible(false);
-  c.potH=cImg(c,"wira",0,170,H-128,1.15);c.potB=cImg(c,"bos"+(n+1),null,170,H-128,0.42);
+  c.potH=cImg(c,"wiraB",null,170,H-128,0.46);c.potB=cImg(c,"bos"+(n+1),null,170,H-128,0.42);
   c.nm=cTeks(c,240,H-182,12,"#ffcc33",PS);c.isi=cTeks(c,240,H-158,20,"#ffffff",null,0,0,580);
   c.lanjut=cTeks(c,840,H-86,13,"#9fd0ff",null,1,0).setText("Ketik / tekan kekunci ▶");
   c.mula=cTeks(c,W/2,H/2,48,"#ffcc33",PS,0.5,0.5).setText("BERTARUNG!").setVisible(false);
   snd(110,0.6,"sawtooth",0.06);
  }
- if(k==="bom"){c.lines=SKRIP.bom;c.hero=cImg(c,"wira",0,290,H-40,3.2,0.5,1);
+ if(k==="bom"){c.lines=SKRIP.bom;c.hero=cImg(c,"wiraB",null,290,H-40,1.35,0.5,1);
   c.isi=cTeks(c,455,140,21,"#24305e",null,0,0,420);c.isi2=cTeks(c,455,300,19,"#7CFC9A",null,0,0,420)}
  if(k==="sat"){c.tg=[];for(const e of G.ens)if(!e.mati&&e.x>G.cam-20&&e.x<G.cam+W)c.tg.push([e.x-G.cam,e.y+e.h/2]);if(G.bossOn&&!G.boss.dead)c.tg.push([G.boss.x+G.boss.w/2-G.cam,G.boss.y+G.boss.h/2]);
   if(!c.tg.length)for(let i=0;i<3;i++)c.tg.push([200+i*260,GROUND-30]);
@@ -584,7 +620,8 @@ class Adegan extends Phaser.Scene{
  constructor(){super("Utama")}
  preload(){
   this.load.on("progress",function(v){const pc=Math.round(v*100);$("loadBar").style.width=pc+"%";$("loadTxt").textContent="Memuatkan... "+pc+"%"});
-  this.load.spritesheet("wira","assets/sprites/wira.png",{frameWidth:96,frameHeight:80});
+  this.load.spritesheet("wira","assets/sprites/wira.png",{frameWidth:92,frameHeight:88});
+  this.load.image("wiraB","assets/sprites/wira_besar.png");
   this.load.image("askar","assets/sprites/askar.png");
   this.load.image("dron","assets/sprites/dron.png");
   this.load.image("menara","assets/sprites/menara.png");
@@ -602,6 +639,13 @@ class Adegan extends Phaser.Scene{
   for(let i=1;i<=5;i++){const k="bg"+i;if(!this.textures.exists(k)||this.textures.exists("bgc"+i))continue;
    const im=this.textures.get(k).getSourceImage(),ct=this.textures.createCanvas("bgc"+i,im.width*2,im.height),c=ct.getContext();
    c.drawImage(im,0,0);c.save();c.translate(im.width*2,0);c.scale(-1,1);c.drawImage(im,0,0);c.restore();ct.refresh()}
+  if(!this.anims.exists("w_diam")&&this.textures.exists("wira")){const A=this.anims,fr=function(a,b){return A.generateFrameNumbers("wira",{start:a,end:b})};
+   A.create({key:"w_diam",frames:fr(0,3),frameRate:4,repeat:-1,yoyo:true});
+   A.create({key:"w_tembak",frames:fr(4,7),frameRate:14,repeat:-1});
+   A.create({key:"w_lutut",frames:fr(8,10),frameRate:12,repeat:-1});
+   A.create({key:"w_rehat",frames:fr(12,14),frameRate:2,repeat:-1,yoyo:true});
+   A.create({key:"w_lari",frames:fr(16,19),frameRate:11,repeat:-1});
+   A.create({key:"w_serong",frames:fr(24,27),frameRate:12,repeat:-1})}
   if(!this.anims.exists("letup")&&this.textures.exists("letupan"))this.anims.create({key:"letup",frames:this.anims.generateFrameNumbers("letupan",{start:0,end:7}),frameRate:20,hideOnComplete:true});
   if(!G){
    if(!SIAP){SIAP=true;isiSemuaPotret();let c=null;try{c=localStorage.getItem("wbk_cur")}catch(e){}if(c&&loadUsers()[c]){user=c;menu()}else show("authScr")}
