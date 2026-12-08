@@ -133,7 +133,9 @@ function fire(){
  else if(t===3){for(let i=0;i<2;i++)b((Math.random()-0.5)*0.3,9+Math.random()*2,{k:"F",w:14,h:14,d:0.15,l:62,big:true});p.cd=3;if(Math.random()<0.3)snd(90+Math.random()*60,0.06,"sawtooth",0.02)}
  else if(t===4){b(0,3,{k:"R",w:18,h:10,d:6,l:120});p.cd=28;snd(160,0.25,"triangle",0.05)}
  else{b(0,22,{k:"L",d:2,l:40,big:true,hs:[]});p.cd=7;snd(900,0.06,"sine",0.03)}
+ if(t!==3){const up=dy===-1,rot=up?-Math.PI/2*p.face:dy?-0.78*p.face:0;kesan(ox+(up?0:dx*10),oy+(up?-6:0),t===2?"v_patah":"v_muncung",t===2?0.75:t===5?0.4:0.5,p.face<0&&!up,rot)}
 }
+function kesan(x,y,k,sc,fl,rot){if(!SC||!SC.anims.exists(k))return;const sp=SC.add.sprite(x,y,"vfx").setDepth(8).setScale(sc).setFlipX(!!fl).setRotation(rot||0);sp.play(k);sp.once("animationcomplete",function(){sp.destroy()})}
 function fireCharge(lv){
  const p=G.p;let dx=p.face,dy=0;
  if(keys.U||p.ut<20){if(keys.L||keys.R){dx=p.face*0.7;dy=-0.7}else{dx=0;dy=-1}}
@@ -144,7 +146,8 @@ function fireCharge(lv){
 function boom(x,y,c,n){
  if(!SC||!G.fxE)return;
  G.fxE.setParticleTint(hx(c||"#ffb347"));G.fxE.explode(n||14,x,y);
- if(SC.textures.exists("letupan")){const sp=SC.add.sprite(x,y,"letupan").setDepth(8);sp.play("letup");sp.once("animationcomplete",function(){sp.destroy()})}
+ if(SC.anims.exists("v_letup")){const sc=Math.min(1.6,0.45+(n||14)/22);const sp=SC.add.sprite(x,y,"vfx").setDepth(8).setScale(sc);sp.play("v_letup");sp.once("animationcomplete",function(){sp.destroy()})}
+ else if(SC.textures.exists("letupan")){const sp=SC.add.sprite(x,y,"letupan").setDepth(8);sp.play("letup");sp.once("animationcomplete",function(){sp.destroy()})}
 }
 /* musuh berkecai jadi debu (kena senapang patah) */
 /* ---------- Dialog askar (bahasa rojak, singkatan & salah eja + versi betul) ---------- */
@@ -259,7 +262,7 @@ function kemaskini(f){
    if(bg&&e.vy===0&&e.cd>20&&e.cd<22&&!p.dead&&!e.ts){e.ts=1;eShoot(e.x+24,e.y+20,esp)}if(e.cd>=22)e.ts=0}
   else if(e.tp==="drone"){if(!e.by)e.by=e.y;e.x-=(1+d*0.05)*f;e.ph+=0.05*f;e.y=e.by+Math.sin(e.ph)*30;e.cd-=f;if(e.cd<=0&&!p.dead){G.eb.push({x:e.x+16,y:e.y+20,vx:0,vy:esp*0.9,w:8,h:8,l:200});e.cd=Math.max(50,140-d*7)}}
   else{e.cd-=f;if(e.cd<=0&&!p.dead){eShoot(e.x+16,e.y+6,esp);e.cd=Math.max(40,120-d*7)}}
-  for(const b of G.pb){if(b.l>0&&!(b.hs&&b.hs.indexOf(e)>=0)&&hit(b,e)){if(b.hs)b.hs.push(e);e.hp-=b.d;
+  for(const b of G.pb){if(b.l>0&&!(b.hs&&b.hs.indexOf(e)>=0)&&hit(b,e)){if(b.hs)b.hs.push(e);e.hp-=b.d;if(!b.big&&b.k!=="R")kesan(b.x+b.w/2,b.y+b.h/2,"v_cetus",0.45,b.vx<0);
    if(b.k==="R"){b.ex=1;boom(b.x,b.y,"#ff9f43",20);goncang(8);for(const o of G.ens)if(o!==e&&Math.abs(o.x-b.x)<80&&Math.abs(o.y-b.y)<80)o.hp-=3}
    if(!b.big)b.l=0;e.fl=5;
    if(e.hp<=0&&!e.mati){e.mati=1;
@@ -396,8 +399,10 @@ function lukis(s){
  if(B.dead)bo.setAlpha(Math.max(0,1-(G.t-B.deadT)/40));
  /* peluru */
  for(const b of G.pb){
+  if(!b.o&&!b.cg&&SC.anims.exists("v_peluru")){const V={P:["v_peluru",0.55],H:["v_peluru",0.45],S:["v_peluru",0.45],F:["v_api",0.5],R:["v_roket",0.7],L:["v_laser",0.9]}[b.k];if(V){b.o=s.add.sprite(0,0,"vfx").setDepth(7).setScale(V[1]);b.o.play(V[0]);if(b.k==="F")b.o.anims.setProgress(Math.random());b.vfx=1}}
   if(!b.o){const k=b.cg?"pC"+b.cg:b.k==="L"?(b.h>b.w?"pLv":"pL"):PELURU[b.k];b.o=s.add.image(0,0,k).setDepth(7);if(s.renderer.type===Phaser.WEBGL&&b.o.preFX&&(b.cg||b.k==="L"))b.o.preFX.addGlow(b.cg===2?0x00e5ff:b.cg?0x78ffa0:0xff3cc8,4,0)}
   b.o.setPosition(b.x+b.w/2,b.y+b.h/2);
+  if(b.vfx){b.o.setRotation(Math.atan2(b.vy,b.vx));if(b.k==="F"){const a=Math.max(0,b.l/62);b.o.setScale(0.35+(1-a)*0.5).setAlpha(0.35+a*0.65)}continue}
   if(b.k==="R")b.o.setRotation(Math.atan2(b.vy,b.vx));
   if(b.k==="F"){const a=Math.max(0,b.l/62);b.o.setScale(b.w/14).setAlpha(0.3+a*0.6).setTint(Phaser.Display.Color.GetColor(255,Math.floor(80+a*150),40))}
  }
@@ -637,6 +642,7 @@ class Adegan extends Phaser.Scene{
   this.load.image("laras","assets/sprites/menara_laras.png");
   this.load.image("raksasa","assets/sprites/raksasa-ejaan.png");
   this.load.image("lendir","assets/sprites/lendir-soalan.png");
+  this.load.spritesheet("vfx","assets/sprites/vfx.png",{frameWidth:96,frameHeight:96});
   this.load.spritesheet("letupan","assets/sprites/letupan.png",{frameWidth:38,frameHeight:44});
   this.load.image("nyawa","assets/ui/nyawa.png");
   for(let i=1;i<=5;i++){this.load.image("bos"+i,"assets/sprites/bos"+i+".png");this.load.image("bg"+i,"assets/bg/tema"+i+".png")}
@@ -666,6 +672,11 @@ class Adegan extends Phaser.Scene{
    A.create({key:"a_panik",frames:fr(16,19),frameRate:12,repeat:-1});
    A.create({key:"a_pengsan",frames:fr(20,23),frameRate:8});
    A.create({key:"a_hangus",frames:fr(24,27),frameRate:6})}
+  if(!this.anims.exists("v_letup")&&this.textures.exists("vfx")){const A=this.anims,fr=function(a,b){return A.generateFrameNumbers("vfx",{start:a,end:b})};
+   A.create({key:"v_muncung",frames:fr(0,3),frameRate:28});A.create({key:"v_peluru",frames:fr(4,6),frameRate:14,repeat:-1});
+   A.create({key:"v_patah",frames:fr(8,11),frameRate:22});A.create({key:"v_api",frames:fr(12,15),frameRate:12,repeat:-1});
+   A.create({key:"v_roket",frames:fr(16,19),frameRate:14,repeat:-1});A.create({key:"v_cetus",frames:fr(20,23),frameRate:24});
+   A.create({key:"v_letup",frames:fr(24,27),frameRate:12});A.create({key:"v_laser",frames:fr(29,31),frameRate:16,repeat:-1})}
   if(!this.anims.exists("letup")&&this.textures.exists("letupan"))this.anims.create({key:"letup",frames:this.anims.generateFrameNumbers("letupan",{start:0,end:7}),frameRate:20,hideOnComplete:true});
   if(!G){
    if(!SIAP){SIAP=true;isiSemuaPotret();let c=null;try{c=localStorage.getItem("wbk_cur")}catch(e){}if(c&&loadUsers()[c]){user=c;menu()}else show("authScr")}
