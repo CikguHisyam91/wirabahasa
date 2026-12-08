@@ -86,7 +86,7 @@ function binaTahap(s){
  G.boss={x:G.len-230,y:200,w:170,h:220,hp:bhp,max:bhp,cd:90,t:0,name:BOSSES[(n-1)%BOSSES.length],dead:false,flash:0};
  G.boss.o=gbr(s,"bos"+(ti+1),0.5,1,1,4,0x6c3483,170,220);
  /* pemain */
- G.po=s.textures.exists("wira")?s.add.sprite(0,0,"wira",0).setOrigin(0.5,86/88).setDepth(6):gbr(s,"wira",0.5,1,1,6,0x2e86de,26,44);
+ G.po=s.textures.exists("wira")?s.add.sprite(0,0,"wira",0).setOrigin(0.5,89/92).setDepth(6):gbr(s,"wira",0.5,1,1,6,0x2e86de,26,44);
  G.gfx=s.add.graphics().setDepth(6.5);
  G.zzz=s.add.text(0,0,"Zzz",{fontFamily:"Nunito",fontSize:"16px",color:"#ffffff",fontStyle:"bold",stroke:"#24305e",strokeThickness:3}).setOrigin(0.5).setDepth(6.6).setVisible(false);
  spawnPlayer(80);
@@ -347,11 +347,12 @@ function lukis(s){
   const main=function(k){if(!po.anims.isPlaying||po.anims.currentAnim.key!==k)po.play(k)},beku=function(n){po.anims.stop();po.setFrame(n)};
   if(!p.onG)beku(p.vy<-6?20:p.vy<0?21:p.vy<6?22:23);
   else if(p.lutut){if(keys.F)main("w_lutut");else beku(8)}
-  else if(keys.U){main("w_serong");if(!(keys.L||keys.R))rot=-p.face*0.55}
+  else if(keys.U){main("w_serong");if(keys.L||keys.R)rot=p.face*0.7}
   else if(lari)main("w_lari");
   else if(rehat)main("w_rehat");
   else if(p.bangun>0)beku(15);
-  else if(keys.F||p.cd>2)main("w_tembak");
+  else if(keys.F||p.cd>2)main(["w_tembak","w_mesin","w_patah","w_api","w_mesin","w_mesin"][G.tier]||"w_tembak");
+  else if([0,28,32,36,28,28][G.tier])beku([0,28,32,36,28,28][G.tier]);
   else main("w_diam");
  }
  if(p.rehatLepas>180&&!rehat)p.bangun=30;p.rehatLepas=rehat?(p.rehat||0):0;if(p.bangun>0)p.bangun--;
@@ -628,7 +629,7 @@ class Adegan extends Phaser.Scene{
  constructor(){super("Utama")}
  preload(){
   this.load.on("progress",function(v){const pc=Math.round(v*100);$("loadBar").style.width=pc+"%";$("loadTxt").textContent="Memuatkan... "+pc+"%"});
-  this.load.spritesheet("wira","assets/sprites/wira.png",{frameWidth:92,frameHeight:88});
+  this.load.spritesheet("wira","assets/sprites/wira.png",{frameWidth:92,frameHeight:92});
   this.load.image("wiraB","assets/sprites/wira_besar.png");
   this.load.spritesheet("askar","assets/sprites/askar.png",{frameWidth:96,frameHeight:88});
   this.load.image("dron","assets/sprites/dron.png");
@@ -649,7 +650,10 @@ class Adegan extends Phaser.Scene{
    c.drawImage(im,0,0);c.save();c.translate(im.width*2,0);c.scale(-1,1);c.drawImage(im,0,0);c.restore();ct.refresh()}
   if(!this.anims.exists("w_diam")&&this.textures.exists("wira")){const A=this.anims,fr=function(a,b){return A.generateFrameNumbers("wira",{start:a,end:b})};
    A.create({key:"w_diam",frames:fr(0,3),frameRate:4,repeat:-1,yoyo:true});
-   A.create({key:"w_tembak",frames:fr(4,7),frameRate:14,repeat:-1});
+   A.create({key:"w_tembak",frames:fr(4,6),frameRate:14,repeat:-1});
+   A.create({key:"w_mesin",frames:fr(29,31),frameRate:16,repeat:-1});
+   A.create({key:"w_patah",frames:fr(33,35),frameRate:10,repeat:-1});
+   A.create({key:"w_api",frames:fr(37,39),frameRate:12,repeat:-1});
    A.create({key:"w_lutut",frames:fr(8,10),frameRate:12,repeat:-1});
    A.create({key:"w_rehat",frames:fr(12,14),frameRate:2,repeat:-1,yoyo:true});
    A.create({key:"w_lari",frames:fr(16,19),frameRate:11,repeat:-1});
