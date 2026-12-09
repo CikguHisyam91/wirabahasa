@@ -347,16 +347,17 @@ function lukis(s){
  /* pemain */
  const lari=p.onG&&p.vx,rehat=p.onG&&!p.vx&&!p.lutut&&(p.rehat||0)>180;let rot=0,bob=0;
  if(po.anims){
-  const main=function(k){if(!po.anims.isPlaying||po.anims.currentAnim.key!==k)po.play(k)},beku=function(n){po.anims.stop();po.setFrame(n)};
+  const main=function(k){if(!po.anims.isPlaying||po.anims.currentAnim.key!==k)po.play(k)},beku=function(n,tx){po.anims.stop();po.setTexture(tx||"wira",n)};
   if(!p.onG)beku(p.vy<-6?20:p.vy<0?21:p.vy<6?22:23);
   else if(p.lutut){if(keys.F)main("w_lutut");else beku(8)}
   else if(keys.U)main("w_serong");
-  else if(lari&&(keys.F||p.cd>2)){const wk=["w_laritembak","w_mesin","w_patah","w_api","w_mesin","w_mesin"][G.tier]||"w_laritembak";main(wk);bob=Math.abs(Math.sin(G.t*0.45))*-4}
-  else if(lari)main("w_lari");
+  else if(lari&&(keys.F||p.cd>2))main(["x_pistol","x_mesin","x_patah","x_api","x_lariroket","x_larilaser"][G.tier]||"x_pistol");
+  else if(lari)main(G.tier===4?"x_lariroket":"w_lari");
   else if(rehat)main("w_rehat");
   else if(p.bangun>0)beku(15);
-  else if(keys.F||p.cd>2)main(["w_tembak","w_mesin","w_patah","w_api","w_mesin","w_mesin"][G.tier]||"w_tembak");
-  else if([0,28,32,36,28,28][G.tier])beku([0,28,32,36,28,28][G.tier]);
+  else if(keys.F||p.cd>2)main(["w_tembak","w_mesin","w_patah","w_api","x_roket","x_laser"][G.tier]||"w_tembak");
+  else if(G.tier===4)beku(16,"wira2");else if(G.tier===5)beku(24,"wira2");
+  else if([0,28,32,36][G.tier])beku([0,28,32,36][G.tier]);
   else main("w_diam");
  }
  if(p.rehatLepas>180&&!rehat)p.bangun=30;p.rehatLepas=rehat?(p.rehat||0):0;if(p.bangun>0)p.bangun--;
@@ -636,6 +637,7 @@ class Adegan extends Phaser.Scene{
  preload(){
   this.load.on("progress",function(v){const pc=Math.round(v*100);$("loadBar").style.width=pc+"%";$("loadTxt").textContent="Memuatkan... "+pc+"%"});
   this.load.spritesheet("wira","assets/sprites/wira.png",{frameWidth:92,frameHeight:92});
+  this.load.spritesheet("wira2","assets/sprites/wira2.png",{frameWidth:92,frameHeight:92});
   this.load.image("wiraB","assets/sprites/wira_besar.png");
   this.load.spritesheet("askar","assets/sprites/askar.png",{frameWidth:96,frameHeight:88});
   this.load.image("dron","assets/sprites/dron.png");
@@ -659,6 +661,11 @@ class Adegan extends Phaser.Scene{
    A.create({key:"w_diam",frames:fr(0,3),frameRate:4,repeat:-1,yoyo:true});
    A.create({key:"w_tembak",frames:fr(4,6),frameRate:14,repeat:-1});
    A.create({key:"w_laritembak",frames:[{key:"wira",frame:23},{key:"wira",frame:22}],frameRate:7,repeat:-1});
+   if(this.textures.exists("wira2")){const f2=function(a,b){return A.generateFrameNumbers("wira2",{start:a,end:b})};
+    A.create({key:"x_pistol",frames:f2(0,3),frameRate:11,repeat:-1});A.create({key:"x_mesin",frames:f2(4,7),frameRate:11,repeat:-1});
+    A.create({key:"x_patah",frames:f2(8,11),frameRate:11,repeat:-1});A.create({key:"x_api",frames:f2(12,15),frameRate:11,repeat:-1});
+    A.create({key:"x_roket",frames:f2(16,19),frameRate:8,repeat:-1});A.create({key:"x_lariroket",frames:f2(20,23),frameRate:11,repeat:-1});
+    A.create({key:"x_laser",frames:f2(24,27),frameRate:12,repeat:-1});A.create({key:"x_larilaser",frames:f2(28,31),frameRate:11,repeat:-1})}
    A.create({key:"w_mesin",frames:fr(29,31),frameRate:16,repeat:-1});
    A.create({key:"w_patah",frames:fr(33,35),frameRate:10,repeat:-1});
    A.create({key:"w_api",frames:fr(37,39),frameRate:12,repeat:-1});
