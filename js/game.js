@@ -527,6 +527,7 @@ const DIALOG=[
  [["b","Akhirnya kau sampai juga, Wira Bahasa."],["h","Pulangkan huruf-huruf yang kau sembunyikan!"],["b","Dunia tanpa membaca... sungguh indah, bukan?"],["h","Membaca jambatan ilmu. Inilah pertarungan terakhir kita!"]]
 ];
 const SKRIP={
+ intro1:["Di Kampung Ilmu, semua penduduk cintakan Bahasa Melayu. Murid-murid gemar membaca setiap hari.","Sehinggalah pada suatu malam... muncullah RAJA SALAH EJA!","Dengan pensel sihirnya, dia menukar semua papan tanda menjadi salah eja!","Buku-buku turut disihir. Murid-murid tidak dapat membaca lagi...","📻 MARKAS: Wira! Hanya kamu yang boleh menyelamatkan Bahasa Melayu!","Misi bermula!"],
  art:[["h","Markas, Markas! Ini Wira. Minta Bedilan Artileri di lokasi saya!"],["r","📻 MARKAS: Diterima, Wira! Berikan koordinat sasaran."],["h","Koordinat sasaran: Grid B-7! Ulang, Grid B-7!"],["r","📻 MARKAS: Koordinat dikunci. Tembak!"]],
  bom:[["h","Markas, Markas! Ini Wira. Minta bantuan Pengeboman Permaidani di lokasi saya. Segera!"],["r","📻 MARKAS: Diterima, Wira! Pesawat pengebom berlepas sekarang. Cari perlindungan!"]]
 };
@@ -558,6 +559,9 @@ function mulaCine(k,selesai){
   if(!c.tg.length)for(let i=0;i<3;i++)c.tg.push([200+i*260,GROUND-30]);
   c.tf1=cTeks(c,W/2,140,16,"#9fe8ff",null,0.5,0.5);c.tf2=cTeks(c,W/2,40,18,"#7CFC9A",PS,0.5,0.5);c.tb=cTeks(c,W/2,360,18,"#ffffff",PS,0.5,0.5).setText("TEMBAK");
   c.baru=SC.textures.exists("csat");if(c.baru){c.hero=cImg(c,"csat",0,W/2,H,1.6,0.5,1);c.rem=cImg(c,"csat",8,W/2,H/2+20,1.5).setVisible(false);c.bumi=cImg(c,"csat",15,W/2,H+120,3.4,0.5,1).setVisible(false);c.sat=cImg(c,"csat",4,W/2,190,1.1).setVisible(false);c.wt=cImg(c,"csat",3,-200,H,0.8,0.5,1).setVisible(false);c.rt=[];c.bm=[];c.ip=[];for(const q of c.tg){c.bm.push(cImg(c,"csat",13,q[0],q[1],1,0.5,1).setVisible(false));c.rt.push(cImg(c,"csat",12,q[0],q[1],0.3).setVisible(false));c.ip.push(cImg(c,"csat",14,q[0],q[1]+30,0.5,0.5,1).setVisible(false))}}}
+ if(k==="intro"){c.lines=SKRIP.intro1;c.pn=0;c.pt=0;c.img=cImg(c,"intro1",0,W/2,H/2,1.25).setDepth(39);c.isi=cTeks(c,80,H-92,22,"#ffffff",null,0,0,800);c.isi.setStroke("#000000",5);
+  c.jud=cTeks(c,W/2,H/2-20,40,"#ffcc33",PS,0.5,0.5).setText("TAHAP 1").setVisible(false);c.jud2=cTeks(c,W/2,H/2+34,22,"#ffffff",PS,0.5,0.5).setText("HUTAN BELANTARA").setVisible(false);
+  c.lanjut=cTeks(c,W-30,H-30,13,"#9fd0ff",null,1,1).setText("Ketik / tekan kekunci ▶");snd(220,0.8,"triangle",0.04)}
  if(k==="art"){c.lines=SKRIP.art;c.baru=SC.textures.exists("cart");if(!c.baru){tamatCine();return}
   c.hero=cImg(c,"cart",0,230,H,1.3,0.5,1);c.op=cImg(c,"cart",4,W-250,H,1.3,0.5,1).setVisible(false);c.trk=cImg(c,"cart",8,W/2-60,H-40,1.6,0.5,1).setVisible(false);c.wt=cImg(c,"cart",3,-200,H,0.8,0.5,1).setVisible(false);
   c.mk=cImg(c,"cart",14,0,0,0.25).setVisible(false);c.rk=[];for(let i=0;i<4;i++)c.rk.push(cImg(c,"cart",12,0,0,0.3).setVisible(false));
@@ -567,6 +571,7 @@ function mulaCine(k,selesai){
 }
 function tamatCine(){const c=G&&G.cine;if(!c)return;c.obj.forEach(function(o){o.destroy()});c.g.destroy();c.g2.destroy();G.cine=null;if(c.k==="bos")G.boss.y=170;if(c.selesai)c.selesai()}
 function lanjutCine(){const c=G&&G.cine;if(!c||c.t<12)return;
+ if(c.k==="intro"){if(c.huruf<c.lines[c.pn].length)c.huruf=c.lines[c.pn].length;else c.lompat=1;return}
  if(c.k==="bos"){if(c.t<150){c.t=150;return}const L=c.lines[c.baris];if(!L)return;if(c.huruf<L[1].length){c.huruf=L[1].length;return}c.baris++;c.huruf=0;c.tunggu=0;return}
  tamatCine()}
 function taip(c,teks,laju){c.huruf=Math.min(teks.length,c.huruf+laju);return teks.slice(0,Math.floor(c.huruf))}
@@ -677,6 +682,20 @@ function kemasCine(f){
    }}
   return;
  }
+ if(c.k==="intro"){
+  const PD=300,L=c.lines[c.pn];c.pt+=f;const u=c.pt;
+  if(u>=PD||c.lompat){c.lompat=0;c.pn++;c.pt=0;c.huruf=0;if(c.pn>=6){tamatCine();return}c.img.setFrame(c.pn);
+   if(c.pn===1){snd(60,1.2,"sawtooth",0.08);goncang(18)}if(c.pn===2){snd(900,0.5,"sawtooth",0.05);goncang(8)}if(c.pn===4)for(let i=0;i<5;i++)setTimeout(function(){snd(200+Math.random()*900,0.05,"sawtooth",0.02)},i*40);if(c.pn===5)snd(440,0.6,"square",0.05);return}
+  const pan=[[0,0,-20,0],[0,10,0,-10],[-30,0,20,0],[0,-10,0,10],[20,0,-20,0],[-20,0,30,0]][c.pn],k=u/PD;
+  c.img.setScale(1.22+k*0.1).setPosition(W/2+pan[0]+(pan[2]-pan[0])*k,H/2+pan[1]+(pan[3]-pan[1])*k);
+  if(c.pn===1&&Math.random()<0.02){g2.fillStyle(0xd9a0ff,0.5);g2.fillRect(0,0,W,H);snd(80,0.4,"sawtooth",0.05)}
+  const bar=56;g.fillStyle(0x000000,1);g.fillRect(0,0,W,bar);g.fillRect(0,H-bar-50,W,bar+50);
+  if(u<15){g2.fillStyle(0x000000,1-u/15);g2.fillRect(0,0,W,H)}if(u>PD-15){g2.fillStyle(0x000000,(u-(PD-15))/15);g2.fillRect(0,0,W,H)}
+  const sb=Math.floor(c.huruf);c.isi.setText(taip(c,L,0.7*f));if(Math.floor(c.huruf)>sb&&sb%3===0)snd(c.pn===4?420:640,0.03,"square",0.01);
+  const akhir=c.pn===5&&u>90;c.jud.setVisible(akhir);c.jud2.setVisible(akhir);if(akhir){const e=Math.min(1,(u-90)/20);c.jud.setScale(0.4+e*0.6);g.fillStyle(0x000000,0.55*e);g.fillRect(0,H/2-60,W,120)}
+  c.lanjut.setAlpha(c.huruf>=L.length?0.5+0.5*Math.sin(t*0.15):0);
+  return;
+ }
  if(c.k==="art"){
   const L=c.lines,sb=Math.floor(c.huruf);
   const bual=function(o,teks,laju,bunyi){o.setText(taip(c,teks,laju*f));if(Math.floor(c.huruf)>sb&&sb%3===0)snd(bunyi,0.03,"square",0.012);return c.huruf<teks.length};
@@ -729,6 +748,7 @@ class Adegan extends Phaser.Scene{
   this.load.spritesheet("cbom","assets/sprites/cine_bom.png",{frameWidth:300,frameHeight:300});
   this.load.spritesheet("csat","assets/sprites/cine_sat.png",{frameWidth:300,frameHeight:300});
   this.load.spritesheet("cart","assets/sprites/cine_art.png",{frameWidth:300,frameHeight:300});
+  this.load.spritesheet("intro1","assets/intro/tahap1.jpg",{frameWidth:800,frameHeight:450});
   this.load.image("wiraB","assets/sprites/wira_besar.png");
   this.load.spritesheet("askar","assets/sprites/askar.png",{frameWidth:96,frameHeight:88});
   this.load.image("dron","assets/sprites/dron.png");
@@ -783,6 +803,7 @@ class Adegan extends Phaser.Scene{
    return;
   }
   binaTahap(this);
+  if(G.lv===1&&!G.demo&&this.textures.exists("intro1")&&typeof U==="function"){const me=U();if(me&&!me.intro1)mulaCine("intro",function(){const us=loadUsers();if(us[user]){us[user].intro1=1;saveUsers(us)}})}
   lukis(this);
   const sc=this.scale;setTimeout(function(){sc.getParentBounds();sc.refresh()},50);
  }
