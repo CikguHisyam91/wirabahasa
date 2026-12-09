@@ -84,7 +84,9 @@ function binaTahap(s){
  }
  const bhp=G.demo?55:Math.round((40+n*28+(G.tahun-1)*6)*1.8);
  G.boss={x:G.len-230,y:200,w:170,h:220,hp:bhp,max:bhp,cd:90,t:0,name:BOSSES[(n-1)%BOSSES.length],dead:false,flash:0};
- G.boss.o=gbr(s,"bos"+(ti+1),0.5,1,1,4,0x6c3483,170,220);
+ if(ti===0&&s.textures.exists("bos1s")){G.boss.o=s.add.sprite(0,0,"bos1s",0).setOrigin(0.5,0.97).setScale(0.85).setDepth(4);G.boss.anim=1;const A=s.anims,fb=function(a,b){return A.generateFrameNumbers("bos1s",{start:a,end:b})};
+  if(!A.exists("b_diam")){A.create({key:"b_diam",frames:fb(0,3),frameRate:5,repeat:-1,yoyo:true});A.create({key:"b_serang",frames:fb(4,7),frameRate:10});A.create({key:"b_amuk",frames:fb(12,14),frameRate:7,repeat:-1});A.create({key:"b_ketawa",frames:[{key:"bos1s",frame:11},{key:"bos1s",frame:3}],frameRate:6,repeat:-1})}}
+ else G.boss.o=gbr(s,"bos"+(ti+1),0.5,1,1,4,0x6c3483,170,220);
  /* pemain */
  G.po=s.textures.exists("wira")?s.add.sprite(0,0,"wira",0).setOrigin(0.5,89/92).setDepth(6):gbr(s,"wira",0.5,1,1,6,0x2e86de,26,44);
  G.gfx=s.add.graphics().setDepth(6.5);
@@ -308,6 +310,7 @@ function kemaskini(f){
    else if(pat===1){const k=8+Math.min(G.lv,10);for(let i=0;i<k;i++){const a=i/k*6.283+B.t;G.eb.push({x:ox+50,y:oy,vx:Math.cos(a)*esp,vy:Math.sin(a)*esp,w:10,h:10,l:260,dm:2})}}
    else{G.ens.push({tp:"drone",x:B.x-20,y:B.y+40,by:0,w:40,h:24,hp:1+Math.floor(d/3),cd:60,on:true,ph:0})}
    if(B.berserk){const k=12;for(let i=0;i<k;i++){const a=i/k*6.283-B.t;G.eb.push({x:ox+50,y:oy,vx:Math.cos(a)*esp*1.1,vy:Math.sin(a)*esp*1.1,w:10,h:10,l:260,dm:2})}goncang(4)}
+   B.at=pat===2?40:24;B.pat=pat;
    B.cd=Math.max(30,(95-d*5))/rage;snd(160,0.15,"sawtooth",0.04);
   }
   const core={x:B.x+20,y:B.y+40,w:B.w-30,h:B.h-60};
@@ -413,8 +416,10 @@ function lukis(s){
  /* bos */
  const B=G.boss,bo=B.o;
  bo.setVisible(!(B.dead&&G.t-B.deadT>40)&&B.x-G.cam<W+200);
- bo.setPosition(B.x+B.w/2-(B.cd<20&&!B.dead?10:0),B.y+B.h);
- if(B.flash>0)bo.setTintFill(0xffffff);else if(B.berserk&&!B.dead)bo.setTint(Math.floor(G.t/6)%2?0xff4040:0xff9a9a);else if(bo.texture.key!=="px")bo.clearTint();
+ bo.setPosition(B.x+B.w/2-(B.cd<20&&!B.dead&&!B.anim?10:0),B.anim&&B.dead?GROUND+12:B.y+B.h);
+ if(B.anim){if(B.at>0)B.at-=1;const main=function(k){if(!bo.anims.isPlaying||bo.anims.currentAnim.key!==k)bo.play(k)},beku=function(n){bo.anims.stop();bo.setFrame(n)};
+  if(B.dead)beku(15);else if(G.cine&&G.cine.k==="bos"&&G.cine.t>150)main("b_ketawa");else if(B.berserk)B.at>0?beku(14):main("b_amuk");else if(B.at>0)B.pat===2?beku(10):main("b_serang");else if(B.flash>2)beku(8);else main("b_diam")}
+ if(B.flash>0&&!B.anim)bo.setTintFill(0xffffff);else if(B.flash>0)bo.setTint(0xffaaaa);else if(B.berserk&&!B.dead)bo.setTint(Math.floor(G.t/6)%2?0xff4040:0xff9a9a);else if(bo.texture.key!=="px")bo.clearTint();
  if(B.dead)bo.setAlpha(Math.max(0,1-(G.t-B.deadT)/40));
  /* peluru */
  for(const b of G.pb){
@@ -579,7 +584,7 @@ function mulaCine(k,selesai){
  if(k==="intro"){c.lines=SKRIP.intro1;c.pn=0;c.pt=0;c.img=cImg(c,"intro1",0,W/2,H/2,1.25).setDepth(39);c.isi=cTeks(c,80,H-92,22,"#ffffff",null,0,0,800);c.isi.setStroke("#000000",5);
   c.jud=cTeks(c,W/2,H/2-20,40,"#ffcc33",PS,0.5,0.5).setText("TAHAP 1").setVisible(false);c.jud2=cTeks(c,W/2,H/2+34,22,"#ffffff",PS,0.5,0.5).setText("HUTAN BELANTARA").setVisible(false);
   c.lanjut=cTeks(c,W-30,H-30,13,"#9fd0ff",null,1,1).setText("Ketik / tekan kekunci ▶");snd(220,0.8,"triangle",0.04)}
- if(k==="berserk"){const n=(G.lv-1)%5;c.bos=cImg(c,"bos"+(n+1),null,W/2,H-30,0.9,0.5,1);if(c.bos)c.bos.setDepth(41);
+ if(k==="berserk"){const n=(G.lv-1)%5;c.bos=n===0&&SC.textures.exists("bos1s")?cImg(c,"bos1s",12,W/2,H-20,1.15,0.5,0.97):cImg(c,"bos"+(n+1),null,W/2,H-30,0.9,0.5,1);c.bsc=c.bos&&c.bos.texture.key==="bos1s"?1.15:0.9;if(c.bos)c.bos.setDepth(41);
   c.amaran=cTeks(c,W/2,70,34,"#ff3b3b",PS,0.5,0.5).setText("⚠ MOD BERSERK ⚠");c.nama=cTeks(c,W/2,118,16,"#ffcc33",PS,0.5,0.5).setText(G.boss.name.toUpperCase()+" MENGAMUK!");
   c.isi=cTeks(c,W/2,H-60,22,"#ffffff",null,0.5,0.5,820);c.isi.setStroke("#000000",5);c.baris1=BERANG[n]||BERANG[0];snd(55,1.5,"sawtooth",0.09);goncang(30)}
  if(k==="art"){c.lines=SKRIP.art;c.baru=SC.textures.exists("cart");if(!c.baru){tamatCine();return}
@@ -719,7 +724,7 @@ function kemasCine(f){
  if(c.k==="berserk"){
   g.fillStyle(0x200000,0.85*a);g.fillRect(0,0,W,H);
   for(let i=0;i<6;i++){g.lineStyle(6,0xff2020,0.25+0.2*Math.sin(t*0.3+i));g.strokeCircle(W/2,H/2+40,80+i*50+(t*3)%50)}
-  if(c.bos){const sc=0.9+Math.min(0.35,t*0.006);c.bos.setScale(sc).setX(W/2+(Math.random()-0.5)*(t<150?14:4)).setTint(Math.floor(t/5)%2?0xff3030:0xff9090)}
+  if(c.bos){const sc=c.bsc+Math.min(0.35,t*0.006);if(c.bos.texture.key==="bos1s")c.bos.setFrame(12+Math.floor(t/12)%3);c.bos.setScale(sc).setX(W/2+(Math.random()-0.5)*(t<150?14:4)).setTint(Math.floor(t/5)%2?0xff3030:0xff9090)}
   c.amaran.setVisible(Math.floor(t/8)%2===0).setScale(1+Math.sin(t*0.2)*0.05);
   if(Math.floor(t)%40===0&&!c["g"+Math.floor(t)]){c["g"+Math.floor(t)]=1;goncang(14);snd(70,0.5,"sawtooth",0.06)}
   const sb=Math.floor(c.huruf);if(t>30){c.isi.setText(taip(c,c.baris1,0.8*f));if(Math.floor(c.huruf)>sb&&sb%3===0)snd(200,0.04,"sawtooth",0.02)}
@@ -780,6 +785,7 @@ class Adegan extends Phaser.Scene{
   this.load.spritesheet("csat","assets/sprites/cine_sat.png",{frameWidth:300,frameHeight:300});
   this.load.spritesheet("cart","assets/sprites/cine_art.png",{frameWidth:300,frameHeight:300});
   this.load.spritesheet("intro1","assets/intro/tahap1.jpg",{frameWidth:800,frameHeight:450});
+  this.load.spritesheet("bos1s","assets/sprites/bos1_anim.png",{frameWidth:300,frameHeight:300});
   this.load.image("wiraB","assets/sprites/wira_besar.png");
   this.load.spritesheet("askar","assets/sprites/askar.png",{frameWidth:96,frameHeight:96});
   this.load.image("dron","assets/sprites/dron.png");
