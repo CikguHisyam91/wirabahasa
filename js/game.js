@@ -422,7 +422,10 @@ function lukisKhas(){
  const g=G.ov;g.clear();const S=G.sp;
  if(S){const t=S.t;
   g.fillStyle(0x00001e,Math.min(0.45,t/40)*(t>90?(110-t)/20:1));g.fillRect(0,0,W,H);
-  if(S.k==="sat"){
+  if(S.k==="sat"&&SC.textures.exists("csat")){if(!S.spr){S.spr=[SC.add.image(W/2,140,"csat",7).setScale(0.45).setScrollFactor(0).setDepth(9)];for(const q of S.tg)S.spr.push(SC.add.image(0,0,"csat",12).setScale(0.18).setScrollFactor(0).setDepth(9),SC.add.image(0,0,"csat",13).setOrigin(0.5,1).setScrollFactor(0).setDepth(9),SC.add.image(0,0,"csat",14).setOrigin(0.5,1).setScale(0.4).setScrollFactor(0).setDepth(9))}
+   S.spr[0].setX(W/2+Math.sin(t*0.05)*60).setFrame(t<50?6:7);
+   S.tg.forEach(function(q,i){const x=q.x-G.cam,r=S.spr[1+i*3],b=S.spr[2+i*3],m=S.spr[3+i*3];r.setPosition(x,q.y).setVisible(t<50).setRotation(t*0.08);const on=t>=50&&t<85;b.setVisible(on);m.setVisible(on).setPosition(x,GROUND+10);if(on){const w=26*(1-(t-50)/35)+6;b.setDisplaySize(w*6,GROUND-150).setPosition(x,GROUND)}})}
+  else if(S.k==="sat"){
    const sx=W/2+Math.sin(t*0.05)*60;g.fillStyle(0xbdc3c7);g.fillRect(sx-14,140,28,20);g.fillStyle(0x2e86de);g.fillRect(sx-50,144,32,12);g.fillRect(sx+18,144,32,12);g.fillStyle(0xe74c3c);g.fillCircle(sx,164,5);
    for(const q of S.tg){const x=q.x-G.cam;
     if(t<50){g.lineStyle(2,Math.floor(t/4)%2?0xff4d4d:0xffffff);const r=30-t*0.4;g.strokeCircle(x,q.y,r);g.lineBetween(x-r-6,q.y,x+r+6,q.y);g.lineBetween(x,q.y-r-6,x,q.y+r+6)}
@@ -550,7 +553,8 @@ function mulaCine(k,selesai){
   c.isi=cTeks(c,455,140,21,"#24305e",null,0,0,420);c.isi2=cTeks(c,c.baru?80:455,c.baru?150:300,19,"#7CFC9A",null,0,0,420)}
  if(k==="sat"){c.tg=[];for(const e of G.ens)if(!e.mati&&e.x>G.cam-20&&e.x<G.cam+W)c.tg.push([e.x-G.cam,e.y+e.h/2]);if(G.bossOn&&!G.boss.dead)c.tg.push([G.boss.x+G.boss.w/2-G.cam,G.boss.y+G.boss.h/2]);
   if(!c.tg.length)for(let i=0;i<3;i++)c.tg.push([200+i*260,GROUND-30]);
-  c.tf1=cTeks(c,W/2,140,16,"#9fe8ff",null,0.5,0.5);c.tf2=cTeks(c,W/2,40,18,"#7CFC9A",PS,0.5,0.5);c.tb=cTeks(c,W/2,360,18,"#ffffff",PS,0.5,0.5).setText("TEMBAK")}
+  c.tf1=cTeks(c,W/2,140,16,"#9fe8ff",null,0.5,0.5);c.tf2=cTeks(c,W/2,40,18,"#7CFC9A",PS,0.5,0.5);c.tb=cTeks(c,W/2,360,18,"#ffffff",PS,0.5,0.5).setText("TEMBAK");
+  c.baru=SC.textures.exists("csat");if(c.baru){c.hero=cImg(c,"csat",0,W/2,H,1.6,0.5,1);c.rem=cImg(c,"csat",8,W/2,H/2+20,1.5).setVisible(false);c.bumi=cImg(c,"csat",15,W/2,H+120,3.4,0.5,1).setVisible(false);c.sat=cImg(c,"csat",4,W/2,190,1.1).setVisible(false);c.wt=cImg(c,"csat",3,-200,H,0.8,0.5,1).setVisible(false);c.rt=[];c.bm=[];c.ip=[];for(const q of c.tg){c.bm.push(cImg(c,"csat",13,q[0],q[1],1,0.5,1).setVisible(false));c.rt.push(cImg(c,"csat",12,q[0],q[1],0.3).setVisible(false));c.ip.push(cImg(c,"csat",14,q[0],q[1]+30,0.5,0.5,1).setVisible(false))}}}
  if(k==="met"){c.m=[];for(let i=0;i<6;i++)c.m.push({x:W*0.55+i*110,y:-60-i*70,v:5+Math.random()*1.5});c.tj=cTeks(c,W/2,48,16,"#ffcc33",PS,0.5,0.5)}
  G.cine=c;
 }
@@ -615,6 +619,29 @@ function kemasCine(f){
   if(t>175)for(let i=0;i<3;i++){const px=-120+(t-175-i*6)*14,py=50+i*22;g.fillStyle(0x34495e,1);g.fillEllipse(px,py,70,14);g.fillTriangle(px-4,py,px-18,py-22,px+6,py);g.fillTriangle(px-4,py,px-18,py+22,px+6,py)}
   if(t>235)tamatCine();return;
  }
+ if(c.k==="sat"&&c.baru){
+  if(t<95){g.fillStyle(0x0b1020,0.94*a);g.fillRect(0,0,W,H);c.tf1.setVisible(true).setAlign("center").setText("🛰️ SATELIT WIRA-1\nSTATUS: "+(t<75?"SEDIA":"MENGHUBUNGI..."));c.tf1.setY(40);c.tb.setVisible(false);
+   const h=t<45;c.hero.setVisible(h).setFrame(t<25?0:1);c.rem.setVisible(!h).setFrame(t<60?8:t<75?9:t<88?10:11);
+   if(t>=75&&!c.bp){c.bp=1;snd(1200,0.12,"square",0.05);setTimeout(function(){snd(1500,0.12,"square",0.05)},120)}
+   if(t>=88){g2.fillStyle(0xffffff,(t-88)/7);g2.fillRect(0,0,W,H)}}
+  else if(t<150){if(!c.s2){c.s2=1;c.tf1.setVisible(false);c.hero.setVisible(false);c.rem.setVisible(false);c.bumi.setVisible(true);c.sat.setVisible(true);snd(300,0.4,"sine",0.04)}
+   langit(g,c,1);const u=t-95;c.sat.setFrame(u<14?4:u<28?5:u<42?6:7).setY(190+Math.sin(t*0.05)*6);c.tf2.setText("SATELIT WIRA-1 DALAM ORBIT");
+   if(u>=28&&!c.cs){c.cs=1;snd(500,0.6,"sawtooth",0.04)}
+   if(t>135){g2.fillStyle(0xffffff,(t-135)/15);g2.fillRect(0,0,W,H)}}
+  else{if(!c.s3){c.s3=1;c.bumi.setVisible(false);c.sat.setVisible(false);c.wt.setVisible(true)}
+   g.fillStyle(0x02180a);g.fillRect(0,0,W,H);g.lineStyle(1,0x33ff66,0.18);for(let x=0;x<W;x+=40)g.lineBetween(x,0,x,H);for(let y=0;y<H;y+=40)g.lineBetween(0,y,W,y);
+   const sl=((t-150)*8)%H;g.fillStyle(0x33ff66,0.12);g.fillRect(0,sl,W,18);g.fillStyle(0x0a3d1a,0.8);g.fillRect(0,GROUND,W,H-GROUND);
+   const kunci=t>=190;
+   c.tg.forEach(function(q,i){const sc=kunci?0.28:Math.max(0.28,0.9-(t-150)*0.016);c.rt[i].setVisible(t<230).setScale(sc).setRotation(kunci?0:t*0.05).setAlpha(kunci&&Math.floor(t/4)%2?0.6:1);
+    if(t>=215){const w=Math.max(8,60-(t-215)*1.5);c.bm[i].setVisible(true).setDisplaySize(w*3,q[1]).setPosition(q[0],q[1]);c.ip[i].setVisible(true).setScale(0.45+Math.min(0.3,(t-215)*0.02))}});
+   if(kunci&&!c.kc){c.kc=1;snd(1500,0.25,"square",0.05)}
+   c.wt.setPosition(-200+Math.min(1,(t-150)/20)*330,H+10);
+   c.tf2.setText(kunci?"SASARAN DIKUNCI: "+c.tg.length:"MENGUNCI SASARAN"+".".repeat(1+Math.floor(t/10)%3));
+   if(t>=215&&!c.tb2){c.tb2=1;snd(900,0.6,"sawtooth",0.07);goncang(10)}
+   if(t>240){g2.fillStyle(0xffffff,Math.min(1,(t-240)/10));g2.fillRect(0,0,W,H)}
+   if(t>252)tamatCine()}
+  return;
+ }
  if(c.k==="sat"){
   if(t<95){
    g.fillStyle(0x0b1020,0.93*a);g.fillRect(0,0,W,H);
@@ -665,6 +692,7 @@ class Adegan extends Phaser.Scene{
   this.load.spritesheet("wira","assets/sprites/wira.png",{frameWidth:92,frameHeight:92});
   this.load.spritesheet("wira2","assets/sprites/wira2.png",{frameWidth:92,frameHeight:92});
   this.load.spritesheet("cbom","assets/sprites/cine_bom.png",{frameWidth:300,frameHeight:300});
+  this.load.spritesheet("csat","assets/sprites/cine_sat.png",{frameWidth:300,frameHeight:300});
   this.load.image("wiraB","assets/sprites/wira_besar.png");
   this.load.spritesheet("askar","assets/sprites/askar.png",{frameWidth:96,frameHeight:88});
   this.load.image("dron","assets/sprites/dron.png");
