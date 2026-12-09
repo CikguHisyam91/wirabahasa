@@ -72,9 +72,9 @@ function binaTahap(s){
  G.plats.forEach(function(pl,i){if(i%3===1)G.crates.push({x:pl.x+pl.w/2-14,y:pl.y-28,w:28,h:28,hp:2,fl:0})});
  for(let i=0;i<2;i++)G.loot.push({x:900+Math.random()*(G.len-2000),y:GROUND-28,w:28,h:28});
  /* musuh */
- const gap=Math.max(120,280-d*14);
+ const gap=Math.max(85,200-d*12);
  for(let x=700;x<G.len-650;x+=gap+Math.random()*140){
-  const r=Math.random();let tp=r<0.40?"soldier":(r<0.60?"drone":(r<0.72?"turret":(r<0.90?"lendir":"raksasa")));
+  const r=Math.random();let tp=r<0.50?"soldier":(r<0.64?"drone":(r<0.72?"turret":(r<0.90?"lendir":"raksasa")));
   const hp=1+Math.floor(d/3);
   if(tp==="turret"){const pl=G.plats.find(function(p){return x>p.x&&x<p.x+p.w});if(!pl)tp="soldier";else{G.ens.push({tp:tp,x:pl.x+pl.w/2-16,y:pl.y-30,w:32,h:30,hp:hp+1,cd:60+Math.random()*60,on:false});continue}}
   if(tp==="lendir"){G.ens.push({tp:tp,x:x,y:GROUND-30,w:30,h:30,hp:1,cd:30+Math.random()*40,on:false,face:-1,vy:0});continue}
@@ -82,7 +82,7 @@ function binaTahap(s){
   if(tp==="soldier")G.ens.push({tp:tp,x:x,y:GROUND-42,w:26,h:42,hp:hp,cd:80+Math.random()*60,on:false,face:-1});
   else G.ens.push({tp:tp,x:x,y:120+Math.random()*100,by:0,w:40,h:24,hp:hp,cd:90+Math.random()*60,on:false,ph:Math.random()*6});
  }
- const bhp=G.demo?55:40+n*28+(G.tahun-1)*6;
+ const bhp=G.demo?55:Math.round((40+n*28+(G.tahun-1)*6)*1.8);
  G.boss={x:G.len-230,y:200,w:170,h:220,hp:bhp,max:bhp,cd:90,t:0,name:BOSSES[(n-1)%BOSSES.length],dead:false,flash:0};
  G.boss.o=gbr(s,"bos"+(ti+1),0.5,1,1,4,0x6c3483,170,220);
  /* pemain */
@@ -152,6 +152,20 @@ function boom(x,y,c,n){
 /* musuh berkecai jadi debu (kena senapang patah) */
 /* ---------- Dialog askar (bahasa rojak, singkatan & salah eja + versi betul) ---------- */
 const BUAL=[
+ ["Hahaha! Kmi gbolin plaing hbeat!","Hahaha! Kami goblin paling hebat!"],
+ ["Raja kmi akn mnang!","Raja kami akan menang!"],
+ ["Spaa brani msuk htan ini?","Siapakah yang berani masuk ke hutan ini?"],
+ ["Ejaan btul? Tk prlu!","Ejaan yang betul? Tidak perlu!"],
+ ["Tmbak dia! Cpaat!","Tembak dia! Cepat!"],
+ ["Pnesl kmi tjaam!","Pensel kami tajam!"],
+ ["Sklah? Kmi tk prnah prgi!","Sekolah? Kami tidak pernah pergi!"],
+ ["Smua hruf brcmpur, sronk!","Semua huruf bercampur, seronok!"],
+ ["Kmuas? Aapkah itu kmuas?","Kamus? Apakah itu kamus?"],
+ ["Jngaan lrai, wria!","Jangan lari, wira!"],
+ ["Bhsaa Mlayu sdah kmi rsoakkn!","Bahasa Melayu sudah kami rosakkan!"],
+ ["Bcaa bkuu? Mmbosnkaan!","Membaca buku? Membosankan!"]
+];
+const BUAL_ASKAR=[
  ["Wei! Sapa bagi lu masuk sini?","Siapakah yang membenarkan awak masuk ke sini?"],
  ["Bro, eja betul2? So boring lah!","Ejaan yang betul tidak membosankan."],
  ["Sy x suka bc buku, bro!","Saya tidak suka membaca buku."],
@@ -165,8 +179,8 @@ const BUAL=[
  ["Tq bro, jumpe lg!","Terima kasih, jumpa lagi!"],
  ["Hari ni sy x dtg skolah.","Hari ini saya tidak datang ke sekolah."]
 ];
-const BUAL_MATI=["Adoiii!","Sakit wei!","Ok ok, sy surrender!","Nanti sy blaja eja betul2...","Aiyo, kalah lagi..."];
-const BUAL_BAKAR=["Panas! Panas!","Tolong! Air! Air!","Aduh, seluar sy terbakar!"];
+const BUAL_MATI=["Adoii! Skiit!","Kmi kalhaa...","Ok ok, sya mngkau kalh!","Nnati sya blajaar eja...","Hlemet sya!"];
+const BUAL_BAKAR=["Pnaas! Pnaas!","Tlong! Aiir!","Adhu, bjau sya trbkaar!"];
 function cakap(e){
  if(G.demo||G.cine||(G.bualCd||0)>G.t)return;G.bualCd=G.t+150;e.bualT=0;
  const L=BUAL[Math.floor(Math.random()*BUAL.length)];if(e.bub)e.bub.destroy();
@@ -200,7 +214,7 @@ function updLoot(f){
  const p=G.p;
  for(const L of G.loot){if(!L.got&&!p.dead&&hit(p,L)){L.got=1;if(G.item){G.score+=500;G.banner="🎁 +500 markah (simpanan penuh)"}else{G.item=ITEMS[Math.floor(Math.random()*ITEMS.length)];G.banner="🎁 Dapat "+G.item.i+" "+G.item.n+"! Tekan C untuk guna"}G.bannerT=150;snd(880,0.2,"triangle",0.05)}}
  G.loot=saring(G.loot,function(L){return !L.got});
- if(keys.B&&!G.bP&&G.item&&!G.sp&&!p.dead&&!G.cine){const it=G.item;G.item=null;G.bP=true;mulaCine(it.k,function(){mulaKuasa(it)});return}
+ if(keys.B&&!G.bP&&G.item&&!G.sp&&!p.dead&&!G.cine){const it=G.item;G.item=null;G.bP=true;G.cineDah=G.cineDah||{};if(G.cineDah[it.k]){mulaKuasa(it);return}G.cineDah[it.k]=1;mulaCine(it.k,function(){mulaKuasa(it)});return}
  G.bP=keys.B;
 
  const S=G.sp;if(!S)return;S.t+=f;
@@ -269,7 +283,7 @@ function kemaskini(f){
    if(e.hp<=0&&!e.mati){e.mati=1;
     if(e.tp==="soldier"){if(b.k==="F")terapung(e,BUAL_BAKAR);else if(Math.random()<0.5)terapung(e,BUAL_MATI)}
     if(b.k==="F"){e.bakar=e.tp==="turret"?70:100;e.lari=e.tp==="turret"?0:(e.x<p.x?-1:1);snd(300,0.4,"sawtooth",0.03)}
-    else if(b.k==="S")hancur(e);else if(e.tp==="soldier"&&e.o&&e.o.anims){e.rebah=70;e.rebahK=(b.k==="R"||b.cg)?"a_pengsan":"a_jatuh";boom(e.x+e.w/2,e.y+e.h/2,"#ffffff",8);if(e.bub){e.bub.destroy();e.bub=null}}else boom(e.x+e.w/2,e.y+e.h/2);const rd=Math.random();if(rd<0.03)drop(e.x,e.y,true);else if(rd<0.15)drop(e.x,e.y,false);if(Math.random()<0.03&&!G.demo)G.loot.push({x:e.x,y:GROUND-28,w:28,h:28});G.score+=100;goncang(6);snd(90,0.25,"sawtooth",0.05)}}}
+    else if(b.k==="S")hancur(e);else if(e.tp==="soldier"&&e.o&&e.o.anims){e.rebah=70;e.rebahK=(b.k==="R"||b.cg)?"a_pengsan":"a_jatuh";boom(e.x+e.w/2,e.y+e.h/2,"#ffffff",8);if(e.bub){e.bub.destroy();e.bub=null}}else boom(e.x+e.w/2,e.y+e.h/2);const rd=Math.random();if(rd<0.03)drop(e.x,e.y,true);else if(rd<0.15)drop(e.x,e.y,false);if(Math.random()<0.10&&!G.demo)G.loot.push({x:e.x,y:GROUND-28,w:28,h:28});G.score+=100;goncang(6);snd(90,0.25,"sawtooth",0.05)}}}
   if(e.fl>0)e.fl-=f;
   if(!p.dead&&p.inv<=0&&e.hp>0&&hit(p,e))hurt(2);
  }
@@ -286,12 +300,14 @@ function kemaskini(f){
  const B=G.boss;
  if(G.bossOn&&!B.dead){
   B.t+=f;B.y=170+Math.sin(B.t*0.02)*60;B.cd-=f;if(B.flash>0)B.flash-=f;
-  const rage=B.hp<B.max/2?1.4:1;
+  if(!B.berserk&&!G.demo&&B.hp>0&&B.hp<=B.max*0.1){B.berserk=1;G.eb=kosong(G.eb);mulaCine("berserk");return}
+  const rage=B.berserk?2.4:B.hp<B.max/2?1.4:1;
   if(B.cd<=0&&!p.dead){
    const pat=Math.floor(Math.random()*3);const ox=B.x+30,oy=B.y+90;
    if(pat===0){for(let i=-1;i<=1;i++){const a=Math.atan2(p.y+20-oy,p.x-ox)+i*0.2;G.eb.push({x:ox,y:oy,vx:Math.cos(a)*esp*1.2,vy:Math.sin(a)*esp*1.2,w:10,h:10,l:260,dm:2})}}
    else if(pat===1){const k=8+Math.min(G.lv,10);for(let i=0;i<k;i++){const a=i/k*6.283+B.t;G.eb.push({x:ox+50,y:oy,vx:Math.cos(a)*esp,vy:Math.sin(a)*esp,w:10,h:10,l:260,dm:2})}}
    else{G.ens.push({tp:"drone",x:B.x-20,y:B.y+40,by:0,w:40,h:24,hp:1+Math.floor(d/3),cd:60,on:true,ph:0})}
+   if(B.berserk){const k=12;for(let i=0;i<k;i++){const a=i/k*6.283-B.t;G.eb.push({x:ox+50,y:oy,vx:Math.cos(a)*esp*1.1,vy:Math.sin(a)*esp*1.1,w:10,h:10,l:260,dm:2})}goncang(4)}
    B.cd=Math.max(30,(95-d*5))/rage;snd(160,0.15,"sawtooth",0.04);
   }
   const core={x:B.x+20,y:B.y+40,w:B.w-30,h:B.h-60};
@@ -372,7 +388,7 @@ function lukis(s){
  /* musuh */
  for(const e of G.ens){
   if(!e.o){
-   if(e.tp==="soldier")e.o=s.textures.exists("askar")?s.add.sprite(0,0,"askar",0).setOrigin(0.5,86/88).setDepth(5):gbr(s,"askar",0.5,1,1,5,0xc0392b,26,42);
+   if(e.tp==="soldier")e.o=s.textures.exists("askar")?s.add.sprite(0,0,"askar",0).setOrigin(0.5,90/96).setDepth(5):gbr(s,"askar",0.5,1,1,5,0xc0392b,26,42);
    else if(e.tp==="drone")e.o=gbr(s,"dron",34/69,40/67,0.72,5,0x8e44ad,40,24).setFlipX(true);
    else if(e.tp==="turret"){e.o=gbr(s,"menara",0.5,1,0.62,5,0x7f8c8d,32,30);e.o2=gbr(s,"laras",4/40,0.5,1,5.1,0x2c3e50,22,8)}
    else if(e.tp==="lendir")e.o=gbr(s,"lendir",26/52,44/52,1,5,0x4cd964,30,30);
@@ -398,7 +414,7 @@ function lukis(s){
  const B=G.boss,bo=B.o;
  bo.setVisible(!(B.dead&&G.t-B.deadT>40)&&B.x-G.cam<W+200);
  bo.setPosition(B.x+B.w/2-(B.cd<20&&!B.dead?10:0),B.y+B.h);
- if(B.flash>0)bo.setTintFill(0xffffff);else if(bo.texture.key!=="px")bo.clearTint();
+ if(B.flash>0)bo.setTintFill(0xffffff);else if(B.berserk&&!B.dead)bo.setTint(Math.floor(G.t/6)%2?0xff4040:0xff9a9a);else if(bo.texture.key!=="px")bo.clearTint();
  if(B.dead)bo.setAlpha(Math.max(0,1-(G.t-B.deadT)/40));
  /* peluru */
  for(const b of G.pb){
@@ -526,6 +542,7 @@ const DIALOG=[
  [["b","Grrr... siapa berani menceroboh gunung aku?"],["h","Aku datang memulangkan peribahasa yang kau curi!"],["b","Bagai katak di bawah tempurung, kau tidak tahu kekuatan aku!"],["h","Berani kerana benar. Aku tidak gentar!"]],
  [["b","Akhirnya kau sampai juga, Wira Bahasa."],["h","Pulangkan huruf-huruf yang kau sembunyikan!"],["b","Dunia tanpa membaca... sungguh indah, bukan?"],["h","Membaca jambatan ilmu. Inilah pertarungan terakhir kita!"]]
 ];
+const BERANG=["TIDAAAK! Aku tidak akan kalah! Rasakan kemarahan Raja Salah Eja! Semua huruf akan berterabur selama-lamanya!","GRRR! Tatabahasaku tidak boleh dikalahkan! RASAKAN INI!","RALAT! RALAT! MOD ROJAK MAKSIMUM DIAKTIFKAN!","Api peribahasaku akan membakar segalanya!","Kegelapan buta huruf akan menelan dunia!"];
 const SKRIP={
  intro1:["Di Kampung Ilmu, semua penduduk cintakan Bahasa Melayu. Murid-murid gemar membaca setiap hari.","Sehinggalah pada suatu malam... muncullah RAJA SALAH EJA!","Dengan pensel sihirnya, dia menukar semua papan tanda menjadi salah eja!","Buku-buku turut disihir. Murid-murid tidak dapat membaca lagi...","📻 MARKAS: Wira! Hanya kamu yang boleh menyelamatkan Bahasa Melayu!","Misi bermula!"],
  art:[["h","Markas, Markas! Ini Wira. Minta Bedilan Artileri di lokasi saya!"],["r","📻 MARKAS: Diterima, Wira! Berikan koordinat sasaran."],["h","Koordinat sasaran: Grid B-7! Ulang, Grid B-7!"],["r","📻 MARKAS: Koordinat dikunci. Tembak!"]],
@@ -562,6 +579,9 @@ function mulaCine(k,selesai){
  if(k==="intro"){c.lines=SKRIP.intro1;c.pn=0;c.pt=0;c.img=cImg(c,"intro1",0,W/2,H/2,1.25).setDepth(39);c.isi=cTeks(c,80,H-92,22,"#ffffff",null,0,0,800);c.isi.setStroke("#000000",5);
   c.jud=cTeks(c,W/2,H/2-20,40,"#ffcc33",PS,0.5,0.5).setText("TAHAP 1").setVisible(false);c.jud2=cTeks(c,W/2,H/2+34,22,"#ffffff",PS,0.5,0.5).setText("HUTAN BELANTARA").setVisible(false);
   c.lanjut=cTeks(c,W-30,H-30,13,"#9fd0ff",null,1,1).setText("Ketik / tekan kekunci ▶");snd(220,0.8,"triangle",0.04)}
+ if(k==="berserk"){const n=(G.lv-1)%5;c.bos=cImg(c,"bos"+(n+1),null,W/2,H-30,0.9,0.5,1);if(c.bos)c.bos.setDepth(41);
+  c.amaran=cTeks(c,W/2,70,34,"#ff3b3b",PS,0.5,0.5).setText("⚠ MOD BERSERK ⚠");c.nama=cTeks(c,W/2,118,16,"#ffcc33",PS,0.5,0.5).setText(G.boss.name.toUpperCase()+" MENGAMUK!");
+  c.isi=cTeks(c,W/2,H-60,22,"#ffffff",null,0.5,0.5,820);c.isi.setStroke("#000000",5);c.baris1=BERANG[n]||BERANG[0];snd(55,1.5,"sawtooth",0.09);goncang(30)}
  if(k==="art"){c.lines=SKRIP.art;c.baru=SC.textures.exists("cart");if(!c.baru){tamatCine();return}
   c.hero=cImg(c,"cart",0,230,H,1.3,0.5,1);c.op=cImg(c,"cart",4,W-250,H,1.3,0.5,1).setVisible(false);c.trk=cImg(c,"cart",8,W/2-60,H-40,1.6,0.5,1).setVisible(false);c.wt=cImg(c,"cart",3,-200,H,0.8,0.5,1).setVisible(false);
   c.mk=cImg(c,"cart",14,0,0,0.25).setVisible(false);c.rk=[];for(let i=0;i<4;i++)c.rk.push(cImg(c,"cart",12,0,0,0.3).setVisible(false));
@@ -696,6 +716,17 @@ function kemasCine(f){
   c.lanjut.setAlpha(c.huruf>=L.length?0.5+0.5*Math.sin(t*0.15):0);
   return;
  }
+ if(c.k==="berserk"){
+  g.fillStyle(0x200000,0.85*a);g.fillRect(0,0,W,H);
+  for(let i=0;i<6;i++){g.lineStyle(6,0xff2020,0.25+0.2*Math.sin(t*0.3+i));g.strokeCircle(W/2,H/2+40,80+i*50+(t*3)%50)}
+  if(c.bos){const sc=0.9+Math.min(0.35,t*0.006);c.bos.setScale(sc).setX(W/2+(Math.random()-0.5)*(t<150?14:4)).setTint(Math.floor(t/5)%2?0xff3030:0xff9090)}
+  c.amaran.setVisible(Math.floor(t/8)%2===0).setScale(1+Math.sin(t*0.2)*0.05);
+  if(Math.floor(t)%40===0&&!c["g"+Math.floor(t)]){c["g"+Math.floor(t)]=1;goncang(14);snd(70,0.5,"sawtooth",0.06)}
+  const sb=Math.floor(c.huruf);if(t>30){c.isi.setText(taip(c,c.baris1,0.8*f));if(Math.floor(c.huruf)>sb&&sb%3===0)snd(200,0.04,"sawtooth",0.02)}
+  if(t>200){g2.fillStyle(0xff0000,Math.min(0.8,(t-200)/20));g2.fillRect(0,0,W,H)}
+  if(t>220)tamatCine();
+  return;
+ }
  if(c.k==="art"){
   const L=c.lines,sb=Math.floor(c.huruf);
   const bual=function(o,teks,laju,bunyi){o.setText(taip(c,teks,laju*f));if(Math.floor(c.huruf)>sb&&sb%3===0)snd(bunyi,0.03,"square",0.012);return c.huruf<teks.length};
@@ -750,7 +781,7 @@ class Adegan extends Phaser.Scene{
   this.load.spritesheet("cart","assets/sprites/cine_art.png",{frameWidth:300,frameHeight:300});
   this.load.spritesheet("intro1","assets/intro/tahap1.jpg",{frameWidth:800,frameHeight:450});
   this.load.image("wiraB","assets/sprites/wira_besar.png");
-  this.load.spritesheet("askar","assets/sprites/askar.png",{frameWidth:96,frameHeight:88});
+  this.load.spritesheet("askar","assets/sprites/askar.png",{frameWidth:96,frameHeight:96});
   this.load.image("dron","assets/sprites/dron.png");
   this.load.image("menara","assets/sprites/menara.png");
   this.load.image("laras","assets/sprites/menara_laras.png");
@@ -790,7 +821,7 @@ class Adegan extends Phaser.Scene{
    A.create({key:"a_tembak",frames:fr(8,11),frameRate:12,repeat:-1});
    A.create({key:"a_jatuh",frames:fr(12,15),frameRate:10});
    A.create({key:"a_panik",frames:fr(16,19),frameRate:12,repeat:-1});
-   A.create({key:"a_pengsan",frames:fr(20,23),frameRate:8});
+   A.create({key:"a_pengsan",frames:[20,21,23].map(function(n){return {key:"askar",frame:n}}),frameRate:8});
    A.create({key:"a_hangus",frames:fr(24,27),frameRate:6})}
   if(!this.anims.exists("v_letup")&&this.textures.exists("vfx")){const A=this.anims,fr=function(a,b){return A.generateFrameNumbers("vfx",{start:a,end:b})};
    A.create({key:"v_muncung",frames:fr(0,3),frameRate:28});A.create({key:"v_peluru",frames:fr(4,6),frameRate:14,repeat:-1});
