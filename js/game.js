@@ -124,7 +124,7 @@ function gbr(s,key,ox,oy,sc,depth,warna,w,h){
 /* ---------- Tembakan ---------- */
 function fire(){
  const p=G.p,t=G.tier;let dx=p.face,dy=0;
- if(keys.U){if(keys.L||keys.R){dx=p.face*0.7;dy=-0.7}else{dx=0;dy=-1}}
+ if(keys.U){dx=0;dy=-1}
  const ox=p.x+p.w/2+(dy===-1?p.face*4:p.face*22),oy=dy===-1?p.y-6:p.y+p.h-(p.lutut?20:28);
  function b(ang,sp,o){const c=Math.cos(ang),s=Math.sin(ang);const vx=dx*c-dy*s,vy=dx*s+dy*c;const q={x:ox,y:oy,vx:vx*sp,vy:vy*sp,w:8,h:8,d:1,l:80,k:"P"};for(const k in o)q[k]=o[k];if(q.k==="L"&&dy===-1){q.w=6;q.h=40;q.y-=34}else if(q.k==="L"){q.w=40;q.h=6;if(dx<0)q.x-=32}G.pb.push(q);return q}
  if(t===0){b(0,11,{});p.cd=14;snd(520,0.08,"square",0.03)}
@@ -133,12 +133,12 @@ function fire(){
  else if(t===3){for(let i=0;i<2;i++)b((Math.random()-0.5)*0.3,9+Math.random()*2,{k:"F",w:14,h:14,d:0.15,l:62,big:true});p.cd=3;if(Math.random()<0.3)snd(90+Math.random()*60,0.06,"sawtooth",0.02)}
  else if(t===4){b(0,3,{k:"R",w:18,h:10,d:6,l:120});p.cd=28;snd(160,0.25,"triangle",0.05)}
  else{b(0,22,{k:"L",d:2,l:40,big:true,hs:[]});p.cd=7;snd(900,0.06,"sine",0.03)}
- if(t!==3){const up=dy===-1,rot=up?-Math.PI/2*p.face:dy?-0.78*p.face:0;kesan(ox+(up?0:dx*10),oy+(up?-6:0),t===2?"v_patah":"v_muncung",t===2?0.75:t===5?0.4:0.5,p.face<0&&!up,rot)}
+ if(t!==3){const up=dy===-1,rot=up?-Math.PI/2:0;kesan(ox+(up?0:dx*10),oy+(up?-6:0),t===2?"v_patah":"v_muncung",t===2?0.75:t===5?0.4:0.5,p.face<0&&!up,rot)}
 }
 function kesan(x,y,k,sc,fl,rot){if(!SC||!SC.anims.exists(k))return;const sp=SC.add.sprite(x,y,"vfx").setDepth(8).setScale(sc).setFlipX(!!fl).setRotation(rot||0);sp.play(k);sp.once("animationcomplete",function(){sp.destroy()})}
 function fireCharge(lv){
  const p=G.p;let dx=p.face,dy=0;
- if(keys.U||p.ut<20){if(keys.L||keys.R){dx=p.face*0.7;dy=-0.7}else{dx=0;dy=-1}}
+ if(keys.U||p.ut<20){dx=0;dy=-1}
  const sz=lv===2?30:18,ox=p.x+p.w/2+dx*14-sz/2,oy=p.y+18+dy*20-sz/2;
  G.pb.push({x:ox,y:oy,vx:dx*13,vy:dy*13,w:sz,h:sz,d:lv===2?8+G.tier*2:3+G.tier,l:90,big:true,cg:lv,hs:[]});
  p.cd=10;goncang(lv===2?8:3);snd(lv===2?140:260,0.3,"sawtooth",0.06);
@@ -345,12 +345,13 @@ function lukis(s){
  G.tanah.tilePositionX=G.cam;
  const p=G.p,po=G.po;
  /* pemain */
- const lari=p.onG&&p.vx,rehat=p.onG&&!p.vx&&!p.lutut&&(p.rehat||0)>180;let rot=0;
+ const lari=p.onG&&p.vx,rehat=p.onG&&!p.vx&&!p.lutut&&(p.rehat||0)>180;let rot=0,bob=0;
  if(po.anims){
   const main=function(k){if(!po.anims.isPlaying||po.anims.currentAnim.key!==k)po.play(k)},beku=function(n){po.anims.stop();po.setFrame(n)};
   if(!p.onG)beku(p.vy<-6?20:p.vy<0?21:p.vy<6?22:23);
   else if(p.lutut){if(keys.F)main("w_lutut");else beku(8)}
-  else if(keys.U){main("w_serong");if(keys.L||keys.R)rot=p.face*0.7}
+  else if(keys.U)main("w_serong");
+  else if(lari&&(keys.F||p.cd>2)){const wk=["w_laritembak","w_mesin","w_patah","w_api","w_mesin","w_mesin"][G.tier]||"w_laritembak";main(wk);bob=Math.abs(Math.sin(G.t*0.45))*-4}
   else if(lari)main("w_lari");
   else if(rehat)main("w_rehat");
   else if(p.bangun>0)beku(15);
@@ -359,7 +360,7 @@ function lukis(s){
   else main("w_diam");
  }
  if(p.rehatLepas>180&&!rehat)p.bangun=30;p.rehatLepas=rehat?(p.rehat||0):0;if(p.bangun>0)p.bangun--;
- po.setPosition(p.x+13,p.y+p.h).setFlipX(p.face<0).setRotation(rot);
+ po.setPosition(p.x+13,p.y+p.h+bob).setFlipX(p.face<0).setRotation(rot);
  G.zzz.setVisible(rehat&&!p.dead).setPosition(p.x+13+p.face*14+Math.sin(G.t*0.05)*4,p.y-14-((G.t*0.4)%18)).setAlpha(1-((G.t*0.4)%18)/18);
  po.setVisible(!p.dead&&!(p.inv>0&&Math.floor(p.inv/4)%2));
  const g=G.gfx;g.clear();
@@ -657,6 +658,7 @@ class Adegan extends Phaser.Scene{
   if(!this.anims.exists("w_diam")&&this.textures.exists("wira")){const A=this.anims,fr=function(a,b){return A.generateFrameNumbers("wira",{start:a,end:b})};
    A.create({key:"w_diam",frames:fr(0,3),frameRate:4,repeat:-1,yoyo:true});
    A.create({key:"w_tembak",frames:fr(4,6),frameRate:14,repeat:-1});
+   A.create({key:"w_laritembak",frames:[{key:"wira",frame:23},{key:"wira",frame:22}],frameRate:7,repeat:-1});
    A.create({key:"w_mesin",frames:fr(29,31),frameRate:16,repeat:-1});
    A.create({key:"w_patah",frames:fr(33,35),frameRate:10,repeat:-1});
    A.create({key:"w_api",frames:fr(37,39),frameRate:12,repeat:-1});
