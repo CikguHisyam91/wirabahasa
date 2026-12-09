@@ -12,7 +12,7 @@ const THEMES=[
 const BOSSES=["Raja Salah Eja","Gergasi Tatabahasa","Robot Kata Rojak","Naga Peribahasa","Maharaja Buta Huruf"];
 const WEAP=["Pistol","Mesingan Berat","Senapang Patah","Penyembur Api","Pelancar Roket","Senapang Laser"];
 const INFO_SENJATA=["Tembakan tunggal, seimbang","Tembakan laju bertubi-tubi","5 peluru serentak, musuh berkecai","Api jarak sederhana, musuh terbakar","Roket letupan kuat, kawasan luas","Laser menembusi banyak musuh"];
-const ITEMS=[{k:"sat",n:"Meriam Satelit",i:"🛰️"},{k:"bom",n:"Pengeboman Permaidani",i:"✈️"},{k:"met",n:"Hujan Meteor",i:"☄️"}];
+const ITEMS=[{k:"sat",n:"Meriam Satelit",i:"🛰️"},{k:"bom",n:"Pengeboman Permaidani",i:"✈️"},{k:"art",n:"Bedilan Artileri",i:"🎯"}];
 const CAPS=[[0,"⬅️ ➡️  Gerak ke kiri dan kanan"],[4,"💥 Tekan X untuk menembak, tahan X untuk cas tembakan kuat"],[8,"⤒ Tekan Z untuk melompat"],[12,"⬆️ Halakan senjata ke atas untuk tembak dron"],[16,"💀 Mati? Jawab 5 soalan BM untuk naik taraf senjata!"],[21,"👹 Kalahkan BOS di hujung setiap tahap!"],[26,"🎁 Lepas bos: minigame ejaan & peribahasa!"]];
 let G=null,SC=null,SIAP=false;
 
@@ -205,8 +205,9 @@ function updLoot(f){
 
  const S=G.sp;if(!S)return;S.t+=f;
  if(S.k==="bom"&&S.t>20&&S.t<80&&Math.floor(S.t)%4===0)boom(G.cam+((S.t-20)/60)*W+Math.random()*40,GROUND-10-Math.random()*60,"#ff7b00",10);
+ if(S.k==="art"&&S.t>15&&S.t<75&&Math.random()<0.35){(S.m=S.m||[]).push({x:G.cam+Math.random()*W-260,y:-60,v:10+Math.random()*4,d:1})}
  if(S.k==="met"&&S.t>15&&S.t<75&&Math.random()<0.4){(S.m=S.m||[]).push({x:G.cam+Math.random()*W+200,y:-40,v:9+Math.random()*4})}
- if(S.m)for(const m of S.m){m.x-=m.v*0.6*f;m.y+=m.v*f;if(m.y>GROUND-10&&!m.b){m.b=1;boom(m.x,GROUND-10,"#ff5500",14);goncang(10)}}
+ if(S.m)for(const m of S.m){m.x+=(m.d?1:-1)*m.v*0.6*f;m.y+=m.v*f;if(m.y>GROUND-10&&!m.b){m.b=1;boom(m.x,GROUND-10,"#ff5500",14);goncang(10)}}
  if(!S.hitDone&&S.t>=50){S.hitDone=true;goncang(30);G.flashW=12;
   for(const e of G.ens)if(!e.mati&&e.x>G.cam-20&&e.x<G.cam+W){e.hp=0;e.mati=1;boom(e.x+e.w/2,e.y+e.h/2,"#ffdd55",20);G.score+=100}
   G.eb=kosong(G.eb);const B=G.boss;if(G.bossOn&&!B.dead){B.hp-=Math.max(15,B.max*0.3);B.flash=20}}
@@ -435,7 +436,8 @@ function lukisKhas(){
   else if(S.k==="bom"){for(let i=0;i<3;i++){const px=-150+((t-i*8)/80)*(W+300),py=30+i*28;
     g.fillStyle(0x34495e);g.fillEllipse(px,py,92,18);g.fillStyle(0x2c3e50);g.fillTriangle(px-6,py,px-22,py-28,px+8,py);g.fillTriangle(px-6,py,px-22,py+28,px+8,py);g.fillRect(px-46,py-14,10,14);
     if(t>15&&t<85)for(let k=0;k<4;k++){const bx=px-20-k*30,by=py+((t*7+k*25)%(GROUND-py));g.fillStyle(0x111111);g.fillEllipse(bx,by,8,14)}}}
-  if(S.m)for(const m of S.m){if(m.b)continue;const x=m.x-G.cam;g.lineStyle(10,0xff7b00,0.8);g.lineBetween(x,m.y,x+36,m.y-60);g.lineStyle(5,0xfff3b0,1);g.lineBetween(x,m.y,x+18,m.y-30);g.fillStyle(0xffcc66);g.fillCircle(x,m.y,8)}
+  if(S.m&&S.k==="art"&&SC.textures.exists("cart")){S.spr=S.spr||[];for(const m of S.m){if(!m.o){m.o=SC.add.image(0,0,"cart",13).setScale(0.22).setScrollFactor(0).setDepth(9);S.spr.push(m.o)}m.o.setVisible(!m.b).setPosition(m.x-G.cam,m.y)}}
+  else if(S.m)for(const m of S.m){if(m.b)continue;const x=m.x-G.cam;g.lineStyle(10,0xff7b00,0.8);g.lineBetween(x,m.y,x+36,m.y-60);g.lineStyle(5,0xfff3b0,1);g.lineBetween(x,m.y,x+18,m.y-30);g.fillStyle(0xffcc66);g.fillCircle(x,m.y,8)}
  }
  if(G.flashW>0){g.fillStyle(0xffffff,G.flashW/12);g.fillRect(0,0,W,H);G.flashW-=1}
 }
@@ -525,6 +527,7 @@ const DIALOG=[
  [["b","Akhirnya kau sampai juga, Wira Bahasa."],["h","Pulangkan huruf-huruf yang kau sembunyikan!"],["b","Dunia tanpa membaca... sungguh indah, bukan?"],["h","Membaca jambatan ilmu. Inilah pertarungan terakhir kita!"]]
 ];
 const SKRIP={
+ art:[["h","Markas, Markas! Ini Wira. Minta Bedilan Artileri di lokasi saya!"],["r","📻 MARKAS: Diterima, Wira! Berikan koordinat sasaran."],["h","Koordinat sasaran: Grid B-7! Ulang, Grid B-7!"],["r","📻 MARKAS: Koordinat dikunci. Tembak!"]],
  bom:[["h","Markas, Markas! Ini Wira. Minta bantuan Pengeboman Permaidani di lokasi saya. Segera!"],["r","📻 MARKAS: Diterima, Wira! Pesawat pengebom berlepas sekarang. Cari perlindungan!"]]
 };
 function cTeks(c,x,y,saiz,warna,font,ox,oy,lebar){const t=SC.add.text(x,y,"",{fontFamily:font||"Nunito",fontSize:saiz+"px",color:warna,fontStyle:font?"":"bold",wordWrap:lebar?{width:lebar}:undefined,stroke:"#000000",strokeThickness:font?4:0}).setOrigin(ox===undefined?0:ox,oy===undefined?0:oy).setScrollFactor(0).setDepth(42);c.obj.push(t);return t}
@@ -555,6 +558,10 @@ function mulaCine(k,selesai){
   if(!c.tg.length)for(let i=0;i<3;i++)c.tg.push([200+i*260,GROUND-30]);
   c.tf1=cTeks(c,W/2,140,16,"#9fe8ff",null,0.5,0.5);c.tf2=cTeks(c,W/2,40,18,"#7CFC9A",PS,0.5,0.5);c.tb=cTeks(c,W/2,360,18,"#ffffff",PS,0.5,0.5).setText("TEMBAK");
   c.baru=SC.textures.exists("csat");if(c.baru){c.hero=cImg(c,"csat",0,W/2,H,1.6,0.5,1);c.rem=cImg(c,"csat",8,W/2,H/2+20,1.5).setVisible(false);c.bumi=cImg(c,"csat",15,W/2,H+120,3.4,0.5,1).setVisible(false);c.sat=cImg(c,"csat",4,W/2,190,1.1).setVisible(false);c.wt=cImg(c,"csat",3,-200,H,0.8,0.5,1).setVisible(false);c.rt=[];c.bm=[];c.ip=[];for(const q of c.tg){c.bm.push(cImg(c,"csat",13,q[0],q[1],1,0.5,1).setVisible(false));c.rt.push(cImg(c,"csat",12,q[0],q[1],0.3).setVisible(false));c.ip.push(cImg(c,"csat",14,q[0],q[1]+30,0.5,0.5,1).setVisible(false))}}}
+ if(k==="art"){c.lines=SKRIP.art;c.baru=SC.textures.exists("cart");if(!c.baru){tamatCine();return}
+  c.hero=cImg(c,"cart",0,230,H,1.3,0.5,1);c.op=cImg(c,"cart",4,W-250,H,1.3,0.5,1).setVisible(false);c.trk=cImg(c,"cart",8,W/2-60,H-40,1.6,0.5,1).setVisible(false);c.wt=cImg(c,"cart",3,-200,H,0.8,0.5,1).setVisible(false);
+  c.mk=cImg(c,"cart",14,0,0,0.25).setVisible(false);c.rk=[];for(let i=0;i<4;i++)c.rk.push(cImg(c,"cart",12,0,0,0.3).setVisible(false));
+  c.isi=cTeks(c,455,140,21,"#24305e",null,0,0,420);c.isi2=cTeks(c,80,150,19,"#7CFC9A",null,0,0,420);c.tj=cTeks(c,W/2,40,18,"#ffcc33",PS,0.5,0.5);c.gl=[];for(let i=0;i<8;i++){c.gl.push(cTeks(c,300+i*60+30,80,16,"#3a2a10",PS,0.5,0.5).setText("ABCDEFGH"[i]).setVisible(false));c.gl.push(cTeks(c,280,110+i*50+25,16,"#3a2a10",PS,0.5,0.5).setText(String(i+1)).setVisible(false))}}
  if(k==="met"){c.m=[];for(let i=0;i<6;i++)c.m.push({x:W*0.55+i*110,y:-60-i*70,v:5+Math.random()*1.5});c.tj=cTeks(c,W/2,48,16,"#ffcc33",PS,0.5,0.5)}
  G.cine=c;
 }
@@ -670,6 +677,34 @@ function kemasCine(f){
    }}
   return;
  }
+ if(c.k==="art"){
+  const L=c.lines,sb=Math.floor(c.huruf);
+  const bual=function(o,teks,laju,bunyi){o.setText(taip(c,teks,laju*f));if(Math.floor(c.huruf)>sb&&sb%3===0)snd(bunyi,0.03,"square",0.012);return c.huruf<teks.length};
+  const panel=function(){g.fillStyle(0x0c1f14,1);g.fillRect(0,0,W,H);g.lineStyle(1,0x33ff66,0.12);for(let x=0;x<W;x+=40)g.lineBetween(x,0,x,H);for(let y=0;y<H;y+=40)g.lineBetween(0,y,W,y);g.fillStyle(0x0d2b12,0.95);g.fillRoundedRect(60,130,460,120,14);g.lineStyle(2,0x33ff66);g.strokeRoundedRect(60,130,460,120,14)};
+  const radio=function(){for(let i=0;i<5;i++)setTimeout(function(){snd(200+Math.random()*900,0.05,"sawtooth",0.02)},i*40)};
+  if(t<140){g.fillStyle(0x0b1020,0.94*a);g.fillRect(0,0,W,H);g.fillStyle(0xffffff,a);g.fillRoundedRect(440,120,460,120,16);g.fillTriangle(440,200,400,222,452,180);
+   c.hero.setFrame(bual(c.isi,L[0][1],0.9,700)?(Math.floor(t/7)%2?0:2):0)}
+  else if(t<240){if(c.fasa!==2){c.fasa=2;c.huruf=0;radio();c.hero.setVisible(false);c.isi.setVisible(false);c.op.setVisible(true)}panel();
+   c.op.setFrame(bual(c.isi2,L[1][1],1,420)?(Math.floor(t/7)%2?4:5):5)}
+  else if(t<370){if(c.fasa!==3){c.fasa=3;c.huruf=0;c.op.setVisible(false);c.isi2.setVisible(false);c.hero.setVisible(true).setFrame(1).setPosition(150,H).setScale(0.95);c.gl.forEach(function(o){o.setVisible(true)});c.isi.setVisible(true).setPosition(300,H-70).setColor("#ffffff").setWordWrapWidth(600)}
+   g.fillStyle(0x05080f,1);g.fillRect(0,0,W,H);g.fillStyle(0xe9dcb8,1);g.fillRoundedRect(260,60,540,440,10);g.fillStyle(0x9cc28a,0.5);g.fillEllipse(420,200,220,140);g.fillEllipse(640,360,240,160);g.fillStyle(0x7fb3d5,0.5);g.fillEllipse(560,180,120,60);
+   g.lineStyle(1,0x6b5a3a,0.6);for(let i=0;i<=8;i++){g.lineBetween(300+i*60,100,300+i*60,500);g.lineBetween(300,100+i*50,780,100+i*50)}
+   const tx=300+1*60+30,ty=100+6*50+25,kunci=t>=330;
+   g.fillStyle(0x000000,0.7);g.fillRect(260,H-80,640,60);bual(c.isi,L[2][1],0.8,700);
+   if(t>=300){const k=Math.min(1,(t-300)/30);c.mk.setVisible(true).setPosition(tx,ty).setScale(1.3-0.92*k).setRotation((1-k)*3).setAlpha(kunci&&Math.floor(t/4)%2?0.5:1)}
+   if(kunci&&!c.kc){c.kc=1;snd(1500,0.25,"square",0.05)}
+   c.tj.setText(kunci?"KOORDINAT DIKUNCI: B-7":"MENCARI KOORDINAT"+".".repeat(1+Math.floor(t/10)%3))}
+  else if(t<420){if(c.fasa!==4){c.fasa=4;c.huruf=0;radio();c.hero.setVisible(false);c.mk.setVisible(false);c.tj.setText("");c.gl.forEach(function(o){o.setVisible(false)});c.isi.setVisible(false);c.isi2.setVisible(true);c.op.setVisible(true).setFrame(6)}panel();bual(c.isi2,L[3][1],1.2,420)}
+  else{if(c.fasa!==5){c.fasa=5;c.op.setVisible(false);c.isi2.setVisible(false);c.trk.setVisible(true);c.wt.setVisible(true)}
+   const u=t-420;g.fillStyle(0x2a3d5c,1);g.fillRect(0,0,W,H);g.fillStyle(0xf39c5a,0.35);g.fillRect(0,H-200,W,200);g.fillStyle(0x4a3b28,1);g.fillRect(0,H-60,W,60);
+   c.trk.setFrame(u<20?8:u<30?9:u<55?10:11);
+   if(u>=30&&!c.tb){c.tb=1;snd(90,0.8,"sawtooth",0.08);goncang(14)}
+   c.rk.forEach(function(o,i){const v=u-30-i*5;o.setVisible(v>0).setPosition(W/2+20+v*16,H-260-v*11)});
+   c.tj.setText(u>=30?"TEMBAK!":"MELARAS MERIAM...");c.wt.setPosition(-200+Math.min(1,u/20)*330,H+10);
+   if(u>65){g2.fillStyle(0xffffff,Math.min(1,(u-65)/10));g2.fillRect(0,0,W,H)}
+   if(u>75)tamatCine()}
+  return;
+ }
  if(c.k==="met"){
   langit(g,c,a);const ex=W/2,ey=H+900,er=1000;
   g.fillStyle(0x1e5aa8);g.fillCircle(ex,ey,er);g.fillStyle(0x2e8b57);g.fillEllipse(W/2-200,H-50,300,60);g.fillEllipse(W/2+240,H-30,240,50);
@@ -693,6 +728,7 @@ class Adegan extends Phaser.Scene{
   this.load.spritesheet("wira2","assets/sprites/wira2.png",{frameWidth:92,frameHeight:92});
   this.load.spritesheet("cbom","assets/sprites/cine_bom.png",{frameWidth:300,frameHeight:300});
   this.load.spritesheet("csat","assets/sprites/cine_sat.png",{frameWidth:300,frameHeight:300});
+  this.load.spritesheet("cart","assets/sprites/cine_art.png",{frameWidth:300,frameHeight:300});
   this.load.image("wiraB","assets/sprites/wira_besar.png");
   this.load.spritesheet("askar","assets/sprites/askar.png",{frameWidth:96,frameHeight:88});
   this.load.image("dron","assets/sprites/dron.png");
